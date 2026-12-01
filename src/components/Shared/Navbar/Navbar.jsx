@@ -19,6 +19,7 @@ import GoogleTranslate from "../GoogleTranslate/GoogleTranslate";
 
 const Navbar = ({ allCategories }) => {
   const [navToggle, setNavToggle] = useState(false);
+  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
   const [isRoot, setIsRoot] = useState(true);
   const [openSubMenus, setOpenSubMenus] = useState(false);
@@ -44,6 +45,10 @@ const Navbar = ({ allCategories }) => {
     };
   }, []);
 
+  const closeMegaMenu = () => {
+    setMegaMenuOpen(false);
+    setNavToggle(false);
+  };
   const toggleSubMenu = () => {
     setOpenSubMenus(!openSubMenus);
   };
@@ -165,25 +170,62 @@ const Navbar = ({ allCategories }) => {
               : `text-[#010749] ${isRoot && "md:text-white"}`
               }`}
           >
-            {keys?.map((key, index) => (
-              <li key={index} className="mx-1 xl:mx-2 py-6 whitespace-nowrap flex items-center">
-                <NavLink
-                  href={navData[key].path}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap"
+            {keys?.map((key, index) => {
+              const hasSubMenu = navData[key].subMenu === "isMenu";
+              return (
+                <li
+                  key={index}
+                  data-menu-open={hasSubMenu && megaMenuOpen ? "true" : undefined}
+                  onPointerEnter={
+                    hasSubMenu
+                      ? (e) => {
+                          if (e.pointerType !== "touch") setMegaMenuOpen(true);
+                        }
+                      : undefined
+                  }
+                  onPointerLeave={
+                    hasSubMenu
+                      ? (e) => {
+                          if (e.pointerType !== "touch") setMegaMenuOpen(false);
+                        }
+                      : undefined
+                  }
+                  onBlur={
+                    hasSubMenu
+                      ? (e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget)) {
+                            setMegaMenuOpen(false);
+                          }
+                        }
+                      : undefined
+                  }
+                  onKeyDown={
+                    hasSubMenu
+                      ? (e) => {
+                          if (e.key === "Escape") setMegaMenuOpen(false);
+                        }
+                      : undefined
+                  }
+                  className="mx-1 xl:mx-2 py-6 whitespace-nowrap flex items-center"
                 >
-                  <span className="whitespace-nowrap">{navData[key].title}</span>
-                  {navData[key].subMenu == "isMenu" && (
-                    <span className="arrow"></span>
+                  <NavLink
+                    href={navData[key].path}
+                    onClick={() => setMegaMenuOpen(false)}
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <span className="whitespace-nowrap">{navData[key].title}</span>
+                    {hasSubMenu && <span className="arrow"></span>}
+                  </NavLink>
+                  {hasSubMenu && (
+                    <SubMenuBar
+                      allCategories={allCategories}
+                      isOpen={megaMenuOpen}
+                      onClose={closeMegaMenu}
+                    />
                   )}
-                </NavLink>
-                {navData[key].subMenu == "isMenu" && (
-                  <SubMenuBar
-                    allCategories={allCategories}
-                    setNavToggle={setNavToggle}
-                  />
-                )}
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </div>
 

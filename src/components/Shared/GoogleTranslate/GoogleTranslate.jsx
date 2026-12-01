@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { IoIosArrowDown } from 'react-icons/io';
 import Cookies from 'js-cookie';
 
+const CHINA_SITE_URL = 'https://gdkyd.com.cn';
+
 // Define your supported languages here. 
 const languages = [
   { code: 'en', name: 'English', flag: '/assets/flags/1.png' },
@@ -58,6 +60,10 @@ const GoogleTranslate = () => {
     if (lang) {
       const matched = languages.find(l => l.code === lang || l.code.split('-')[0] === lang);
       if (matched) {
+        if (matched.code === 'zh-CN') {
+          window.location.assign(CHINA_SITE_URL);
+          return;
+        }
         const interval = setInterval(() => {
           const select = document.querySelector('.goog-te-combo');
           if (select) {
@@ -85,8 +91,14 @@ const GoogleTranslate = () => {
 
   // Programmatically trigger the hidden Google Translate dropdown
   const handleLangChange = (langCode) => {
-    setSelectedLang(langCode);
     setIsOpen(false);
+
+    if (langCode === 'zh-CN') {
+      window.location.assign(CHINA_SITE_URL);
+      return;
+    }
+
+    setSelectedLang(langCode);
 
     // Find the hidden Google select element
     const select = document.querySelector('.goog-te-combo');

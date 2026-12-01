@@ -81,7 +81,7 @@ const Banner = ({ data }) => {
                 className="relative w-full h-screen md:h-[800px] outline-none" // outline-none removes blue click border
               >
                 {/* Text Content Overlay */}
-                <div className="contain bg-black/50 absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
+                <div className="contain absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
                   {/* pointer-events-none allows clicking through the text layer to the image if needed */}
                   <div className="main_container pt-9 flex justify-center items-center flex-col gap-7 w-full h-full text-white pointer-events-auto">
                     

@@ -6,9 +6,10 @@ import "react-phone-number-input/style.css"
 import "flagpack/dist/flagpack.css"           
 
 
-const NumberAndCountry = ({ value, onChange, className }) => {
+const NumberAndCountry = ({ value, onChange, className = "", id }) => {
       return (
             <PhoneInput
+                  id={id}
                   international
                   defaultCountry="AU" 
                   value={value}

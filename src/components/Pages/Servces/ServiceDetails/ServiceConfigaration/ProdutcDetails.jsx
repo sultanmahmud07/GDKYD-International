@@ -1,24 +1,25 @@
 "use client"
-import { useState } from "react";
+import { useId, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
-import { MdSecurity, MdArrowForward } from "react-icons/md";
-import axios from "axios";
+import { MdArrowForward } from "react-icons/md";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import NumberWithCountry from "../../../../Shared/NumberWithCountry/NumberWithCountry";
-import { BASEURL } from "../../../../../../Constant";
+import { createQuery } from "../../../../../lib/createQuery";
 
 const ProductDetails = ({ configurations, product, productInfo, aboutProduct }) => {
   const [activeTab, setActiveTab] = useState("introduction");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    contact: "",
+    phone: "",
+    inquiryAbout: product?.title_en || "",
     businessName: "",
-    notes: ""
+    additionalInfo: ""
   });
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
+  const baseId = useId();
 
   // Check if configurations exist
   const configurationsArray = configurations
@@ -35,13 +36,13 @@ const ProductDetails = ({ configurations, product, productInfo, aboutProduct }) 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const postData = {
-      ...formData,
-      productRef: product?._id,
-    };
 
     try {
-      const response = await axios.post(`${BASEURL}/query/create`, postData);
+      await createQuery({
+        ...formData,
+        inquiryAbout: formData.inquiryAbout || product?.title_en || "",
+        productRef: product?._id,
+      });
 
       // Trigger GA generate_lead event
       if (typeof window !== 'undefined' && window.gtag) {
@@ -53,10 +54,18 @@ const ProductDetails = ({ configurations, product, productInfo, aboutProduct }) 
       }
 
       toast.success('Your quote request has been submitted successfully!');
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        inquiryAbout: product?.title_en || "",
+        businessName: "",
+        additionalInfo: ""
+      });
       router.push('/success');
     } catch (error) {
       console.error(error);
-      toast.error(error?.response?.data?.message || 'Failed to submit quote request!');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to submit quote request!');
     } finally {
       setSubmitting(false);
     }
@@ -173,10 +182,14 @@ const ProductDetails = ({ configurations, product, productInfo, aboutProduct }) 
 
               <form onSubmit={handleFormSubmit} className="space-y-3 text-start">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Your Name</label>
+                  <label htmlFor={`${baseId}-name`} className="block text-xs font-semibold text-gray-700 mb-1">
+                    Your Name <span className="text-red-500">*</span>
+                  </label>
                   <input
+                    id={`${baseId}-name`}
                     type="text"
                     name="name"
+                    autoComplete="name"
                     value={formData.name}
                     onChange={handleInputChange}
                     placeholder="Enter your name"
@@ -186,10 +199,17 @@ const ProductDetails = ({ configurations, product, productInfo, aboutProduct }) 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Business Email</label>
+                  <label htmlFor={`${baseId}-email`} className="block text-xs font-semibold text-gray-700 mb-1">
+                    Business Email <span className="text-red-500">*</span>
+                  </label>
                   <input
+                    id={`${baseId}-email`}
                     type="email"
                     name="email"
+                    autoComplete="email"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="Enter business email"
@@ -199,19 +219,42 @@ const ProductDetails = ({ configurations, product, productInfo, aboutProduct }) 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Phone Number</label>
+                  <label htmlFor={`${baseId}-phone`} className="block text-xs font-semibold text-gray-700 mb-1">
+                    Phone Number <span className="text-red-500">*</span>
+                  </label>
                   <NumberWithCountry
-                    value={formData.contact || undefined}
-                    onChange={(val) => setFormData({ ...formData, contact: val || "" })}
+                    id={`${baseId}-phone`}
+                    value={formData.phone || undefined}
+                    onChange={(val) => setFormData((prev) => ({ ...prev, phone: val || "" }))}
                     className="w-full text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Company <span className="text-gray-400 font-normal">(optional)</span></label>
+                  <label htmlFor={`${baseId}-inquiryAbout`} className="block text-xs font-semibold text-gray-700 mb-1">
+                    Inquiry About <span className="text-red-500">*</span>
+                  </label>
                   <input
+                    id={`${baseId}-inquiryAbout`}
+                    type="text"
+                    name="inquiryAbout"
+                    value={formData.inquiryAbout}
+                    onChange={handleInputChange}
+                    placeholder="Product or service name"
+                    className="w-full text-xs rounded-lg border border-gray-200 bg-white p-2.5 outline-none focus:border-[#064a9b] transition-colors"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor={`${baseId}-businessName`} className="block text-xs font-semibold text-gray-700 mb-1">
+                    Company <span className="text-gray-400 font-normal">(optional)</span>
+                  </label>
+                  <input
+                    id={`${baseId}-businessName`}
                     type="text"
                     name="businessName"
+                    autoComplete="organization"
                     value={formData.businessName}
                     onChange={handleInputChange}
                     placeholder="Company name"
@@ -220,14 +263,18 @@ const ProductDetails = ({ configurations, product, productInfo, aboutProduct }) 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Message / Requirements <span className="text-gray-400 font-normal">(optional)</span></label>
+                  <label htmlFor={`${baseId}-additionalInfo`} className="block text-xs font-semibold text-gray-700 mb-1">
+                    Message / Requirements <span className="text-red-500">*</span>
+                  </label>
                   <textarea
-                    name="notes"
-                    value={formData.notes}
+                    id={`${baseId}-additionalInfo`}
+                    name="additionalInfo"
+                    value={formData.additionalInfo}
                     onChange={handleInputChange}
                     placeholder="Specify capacity, speed, or other custom requirements..."
                     rows={3}
                     className="w-full text-xs rounded-lg border border-gray-200 bg-white p-2.5 outline-none focus:border-[#064a9b] transition-colors resize-none"
+                    required
                   />
                 </div>
 
