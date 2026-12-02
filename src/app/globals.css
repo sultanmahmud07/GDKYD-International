@@ -354,6 +354,18 @@ nav {
   border: 1.5px solid #e5e5e5;
 }
 
+.testimonial_slider .slick-track {
+  display: flex !important;
+}
+
+.testimonial_slider .slick-slide {
+  height: auto;
+}
+
+.testimonial_slider .slick-slide > div {
+  height: 100%;
+}
+
 .product_faq_summary {
   list-style: none;
 }

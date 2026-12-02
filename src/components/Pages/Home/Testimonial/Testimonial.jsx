@@ -1,21 +1,23 @@
-import img1 from "../../../../../public/assets/home-img/testimonial-img/client-img.jpg";
-import img2 from "../../../../../public/assets/home-img/testimonial-img/client-img.jpg";
-import img3 from "../../../../../public/assets/home-img/testimonial-img/client-img.jpg";
-import img4 from "../../../../../public/assets/home-img/testimonial-img/client-img.jpg";
-import img5 from "../../../../../public/assets/home-img/testimonial-img/client-img.jpg";
 import TestimonialSlider from "./TestimonialSlider";
 
-const ClientTestimonial = () => {
-  const keys = ['testimonial1', 'testimonial2', 'testimonial3', "testimonial4", "testimonial5"];
-  const images = [img1, img2, img3, img4, img5];
+const ALLOWED_STATUSES = new Set(["active", "approved"]);
+
+const ClientTestimonial = ({ reviews = [] }) => {
+  const activeReviews = (Array.isArray(reviews) ? reviews : []).filter((review) => {
+    const status = review?.status?.toLowerCase();
+    return (!status || ALLOWED_STATUSES.has(status)) && review?.comment?.trim();
+  });
+
+  if (activeReviews.length === 0) {
+    return null;
+  }
 
   return (
     <TestimonialSlider
-      images={images}
-      keys={keys}
+      reviews={activeReviews}
       title="Hear From Satisfied Clients About Our Machinery Solutions"
-      description="Hear from our satisfied customers and clients."
-    ></TestimonialSlider>
+      description="Trusted feedback from global manufacturers running KYD automated production lines."
+    />
   );
 };
 

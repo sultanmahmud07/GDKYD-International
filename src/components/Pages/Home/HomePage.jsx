@@ -15,13 +15,17 @@ import getHomeBannerData from '../../../lib/getHomeBannerData';
 import TopProducts from "./TopProducts/TopProducts"
 import getPartners from "../../../lib/getPartners"
 import getCategoriesWithSlug from "../../../lib/getCategoriesWithSlug"
+import getReviews from "../../../lib/getReviews"
 
 const HomePage = async () => {
-  const homeBanner = await getHomeBannerData()
-  const categories = await getCategoriesWithSlug()
-  const partnerData = await getPartners()
-  const homePageData = await getHomePageData()
-    return (
+  const [homeBanner, categories, partnerData, homePageData, reviewData] = await Promise.all([
+    getHomeBannerData(),
+    getCategoriesWithSlug(),
+    getPartners(),
+    getHomePageData(),
+    getReviews(),
+  ])
+  return (
     <div>
       <Banner data={homeBanner?.data}></Banner>
       <ProductCategory categories={categories?.data}></ProductCategory>
@@ -31,9 +35,9 @@ const HomePage = async () => {
       <CounterSection></CounterSection>
       <HowWorks></HowWorks>
       <FeaturedVideoShow videos={homePageData?.data?.featured_video}></FeaturedVideoShow>
-      <ClientTestimonial></ClientTestimonial>
       <FindProducts></FindProducts>
       <FAQ></FAQ>
+      <ClientTestimonial reviews={reviewData?.data?.data}></ClientTestimonial>
       <GetInTouch></GetInTouch>
       <Partners ourPartners={partnerData?.data}></Partners>
     </div>
