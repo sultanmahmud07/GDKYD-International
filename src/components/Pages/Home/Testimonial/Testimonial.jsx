@@ -15,7 +15,7 @@ const ClientTestimonial = ({ reviews = [] }) => {
   return (
     <TestimonialSlider
       reviews={activeReviews}
-      title="Hear From Satisfied Clients About Our Machinery Solutions"
+      title="Happy Clients"
       description="Trusted feedback from global manufacturers running KYD automated production lines."
     />
   );

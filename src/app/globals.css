@@ -327,6 +327,68 @@ nav {
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes custom-part-video-zoom {
+      entry 0% {
+        scale: 1.12;
+      }
+      exit 100% {
+        scale: 1;
+      }
+    }
+
+    @keyframes custom-part-reveal {
+      entry 0% {
+        opacity: 0;
+        transform: translateY(48px) scale(0.95);
+      }
+      entry 65%,
+      exit 35% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      exit 100% {
+        opacity: 0;
+        transform: translateY(-36px) scale(0.97);
+      }
+    }
+
+    @keyframes custom-part-cta-parallax {
+      entry 0% {
+        transform: translateY(28px);
+      }
+      entry 70%,
+      exit 30% {
+        transform: translateY(0);
+      }
+      exit 100% {
+        transform: translateY(-24px);
+      }
+    }
+
+    #custom_part {
+      view-timeline: --custom-part-view block;
+    }
+
+    .custom_part_video {
+      animation: custom-part-video-zoom auto linear both;
+      animation-timeline: --custom-part-view;
+    }
+
+    .custom_part_content {
+      animation: custom-part-reveal auto linear both;
+      animation-timeline: --custom-part-view;
+    }
+
+    .custom_part_cta {
+      animation: custom-part-cta-parallax auto linear both;
+      animation-timeline: --custom-part-view;
+    }
+  }
 }
 
 /* .video_content{
@@ -364,6 +426,36 @@ nav {
 
 .testimonial_slider .slick-slide > div {
   height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes testimonial-float-slow {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(-14px, 18px, 0) rotate(6deg);
+    }
+  }
+
+  @keyframes testimonial-float-reverse {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(16px, -14px, 0) rotate(-6deg);
+    }
+  }
+
+  .testimonial_float_slow {
+    animation: testimonial-float-slow 14s ease-in-out infinite;
+  }
+
+  .testimonial_float_reverse {
+    animation: testimonial-float-reverse 16s ease-in-out infinite;
+  }
 }
 
 .product_faq_summary {

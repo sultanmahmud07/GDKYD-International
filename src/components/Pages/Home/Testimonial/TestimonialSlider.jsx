@@ -1,218 +1,369 @@
 "use client";
-import React, { useRef, useState } from "react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-
-import { ImQuotesRight } from "react-icons/im";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ImQuotesLeft } from "react-icons/im";
 import { TiStarFullOutline } from "react-icons/ti";
-import { MdArrowBack, MdArrowForward } from "react-icons/md";
+import { MdPause, MdPlayArrow } from "react-icons/md";
 
-const MAX_TEXT_LENGTH = 150;
+const CARD_HEIGHT = 92;
+const CARD_GAP = 14;
+const STEP_OFFSET = CARD_HEIGHT + CARD_GAP;
+const VISIBLE_COUNT = 3;
 
 function getInitials(name = "") {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || "")
-    .join("") || "C";
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || "")
+      .join("") || "C"
+  );
 }
 
-const TestimonialCard = ({ name, role, comment, rating = 5, profile }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+const ClientAvatar = ({ name, profile }) => {
   const [imgFailed, setImgFailed] = useState(false);
-
-  const clampedRating = Math.max(0, Math.min(5, Number(rating) || 0));
-  const text = comment || "";
-  const isLong = text.length > MAX_TEXT_LENGTH;
-  const showAvatarImage = Boolean(profile && profile.trim()) && !imgFailed;
+  const showImage = Boolean(profile && profile.trim()) && !imgFailed;
 
   return (
-    <div className="px-3 py-4 h-full">
-      <article className="group relative bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200/80 hover:border-[#064a9b]/30 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col justify-between overflow-hidden">
-        {/* Top Rating + Quote Watermark */}
-        <div>
-          <div className="flex items-center justify-between gap-3 mb-5">
-            <div className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-100 px-3 py-1 rounded-full">
-              <div className="flex items-center gap-0.5" aria-label={`Rated ${clampedRating} out of 5`}>
-                {[...Array(5)].map((_, i) => (
-                  <span
-                    key={i}
-                    className={`${
-                      i < clampedRating ? "text-amber-400" : "text-slate-200"
-                    } text-sm`}
-                  >
-                    <TiStarFullOutline />
-                  </span>
-                ))}
-              </div>
-              <span className="text-xs font-bold text-amber-700 tabular-nums">
-                {clampedRating.toFixed(1)}
-              </span>
-            </div>
-
-            <span
-              aria-hidden="true"
-              className="text-[#064a9b]/10 text-4xl md:text-5xl transition-transform duration-300 group-hover:scale-110 group-hover:text-[#064a9b]/20"
-            >
-              <ImQuotesRight />
-            </span>
-          </div>
-
-          {/* Review Comment */}
-          <blockquote className="text-slate-700 text-sm md:text-[15px] leading-relaxed">
-            &ldquo;
-            {isExpanded || !isLong
-              ? text
-              : `${text.slice(0, MAX_TEXT_LENGTH).trimEnd()}...`}
-            &rdquo;
-          </blockquote>
-
-          {isLong && (
-            <button
-              type="button"
-              aria-expanded={isExpanded}
-              onClick={() => setIsExpanded((prev) => !prev)}
-              className="mt-3 text-xs font-bold text-[#064a9b] uppercase tracking-wider hover:text-[#053a7a] transition-colors cursor-pointer"
-            >
-              {isExpanded ? "Read Less" : "Read Full Review"}
-            </button>
-          )}
-        </div>
-
-        {/* Reviewer Profile Footer */}
-        <div className="flex items-center gap-3.5 mt-6 pt-5 border-t border-slate-100">
-          <div className="relative w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full overflow-hidden ring-2 ring-[#064a9b]/15 bg-[#064a9b]/10 flex items-center justify-center">
-            {showAvatarImage ? (
-              <Image
-                width={112}
-                height={112}
-                src={profile}
-                alt={name || "Client profile"}
-                onError={() => setImgFailed(true)}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span className="text-[#064a9b] font-bold text-sm md:text-base tracking-wide">
-                {getInitials(name)}
-              </span>
-            )}
-          </div>
-
-          <div className="min-w-0">
-            <h3 className="text-[#252B42] font-bold text-base md:text-lg leading-tight truncate">
-              {name}
-            </h3>
-            {role && (
-              <p className="text-xs md:text-sm text-slate-500 font-medium truncate mt-0.5">
-                {role}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Bottom Accent Line */}
-        <div className="absolute bottom-0 left-0 w-0 h-1 bg-[#064a9b] group-hover:w-full transition-all duration-500" />
-      </article>
+    <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full overflow-hidden ring-2 ring-[#064a9b]/15 bg-[#064a9b]/10 flex items-center justify-center">
+      {showImage ? (
+        <Image
+          width={112}
+          height={112}
+          src={profile}
+          alt={name || "Client profile"}
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <span className="text-[#064a9b] font-bold text-sm sm:text-base tracking-wide">
+          {getInitials(name)}
+        </span>
+      )}
     </div>
   );
 };
 
-const TestimonialSlider = ({ reviews = [], title, description }) => {
-  const sliderRef = useRef(null);
-  const count = reviews.length;
-  const desktopSlides = Math.min(3, Math.max(1, count));
-  const tabletSlides = Math.min(2, Math.max(1, count));
+const TestimonialSlider = ({
+  reviews = [],
+  title = "Happy Clients",
+  description,
+}) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
+  const directionRef = useRef(1);
+  const prefersReducedMotion = useReducedMotion();
 
-  const settings = {
-    dots: false,
-    infinite: count > desktopSlides,
-    speed: 500,
-    slidesToShow: desktopSlides,
-    slidesToScroll: 1,
-    arrows: false,
-    autoplay: count > desktopSlides,
-    autoplaySpeed: 4000,
-    pauseOnHover: true,
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: tabletSlides,
-          infinite: count > tabletSlides,
-          autoplay: count > tabletSlides,
-        },
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1,
-          infinite: count > 1,
-          autoplay: count > 1,
-        },
-      },
-    ],
+  const count = reviews.length;
+  const safeIndex = count > 0 ? Math.min(activeIndex, count - 1) : 0;
+  const activeReview = reviews[safeIndex];
+
+  // Auto-advance down and back up in a smooth loop when > 1 review
+  useEffect(() => {
+    if (count <= 1 || isPaused || isHoveredOrFocused || prefersReducedMotion) {
+      return undefined;
+    }
+
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => {
+        let next = prev + directionRef.current;
+        if (next >= count) {
+          directionRef.current = -1;
+          next = Math.max(0, count - 2);
+        } else if (next < 0) {
+          directionRef.current = 1;
+          next = Math.min(count - 1, 1);
+        }
+        return next;
+      });
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [count, isPaused, isHoveredOrFocused, prefersReducedMotion]);
+
+  if (count === 0) {
+    return null;
+  }
+
+  const handleSelect = (index) => {
+    if (index > safeIndex) {
+      directionRef.current = 1;
+    } else if (index < safeIndex) {
+      directionRef.current = -1;
+    }
+    setActiveIndex(index);
   };
+
+  // Keep the 3-card vertical window smoothly centered on the active client
+  const maxStart = Math.max(0, count - VISIBLE_COUNT);
+  const windowStart = Math.min(Math.max(0, safeIndex - 1), maxStart);
+  const listViewportHeight =
+    Math.min(count, VISIBLE_COUNT) * CARD_HEIGHT +
+    Math.max(0, Math.min(count, VISIBLE_COUNT) - 1) * CARD_GAP;
+
+  const clampedRating = Math.max(
+    0,
+    Math.min(5, Number(activeReview?.rating) || 5)
+  );
 
   return (
     <section
-      className="py-14 md:py-20 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9]"
+      className="relative py-8 md:py-24 bg-white overflow-hidden"
       aria-roledescription="carousel"
       aria-label="Client testimonials"
+      onMouseEnter={() => setIsHoveredOrFocused(true)}
+      onMouseLeave={() => setIsHoveredOrFocused(false)}
+      onFocusCapture={() => setIsHoveredOrFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setIsHoveredOrFocused(false);
+        }
+      }}
     >
-      <div className="main_container">
-        {/* Header Section: Title + Navigation */}
-        <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-8 md:mb-10 gap-6">
-          <div className="max-w-2xl text-center md:text-left">
+      {/* Background Decorative Vector Shapes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 overflow-hidden"
+      >
+        <svg
+          className="testimonial_float_slow absolute -top-24 -right-24 w-[420px] h-[420px] md:w-[540px] md:h-[540px] text-[#064a9b]/[0.04]"
+          viewBox="0 0 500 500"
+          fill="none"
+        >
+          <path
+            fill="currentColor"
+            d="M417.5,311Q381,372,320,404.5Q259,437,187,420.5Q115,404,79.5,339.5Q44,275,65.5,204Q87,133,149,89Q211,45,286,58.5Q361,72,407.5,141Q454,210,417.5,311Z"
+          />
+        </svg>
+
+        <svg
+          className="testimonial_float_reverse absolute -bottom-28 -left-24 w-[380px] h-[380px] md:w-[480px] md:h-[480px] text-[#86BCFC]/[0.14]"
+          viewBox="0 0 500 500"
+          fill="none"
+        >
+          <path
+            fill="currentColor"
+            d="M431,297Q401,344,358.5,382Q316,420,250.5,431Q185,442,134.5,394.5Q84,347,63.5,280.5Q43,214,83.5,156Q124,98,191,71Q258,44,327,71Q396,98,428.5,174Q461,250,431,297Z"
+          />
+        </svg>
+
+        <svg
+          className="hidden md:block absolute top-14 left-10 w-32 h-32 text-[#064a9b]/10"
+          viewBox="0 0 120 120"
+          fill="none"
+        >
+          <defs>
+            <pattern
+              id="testimonial-dots"
+              x="0"
+              y="0"
+              width="20"
+              height="20"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="3" cy="3" r="2" fill="currentColor" />
+            </pattern>
+          </defs>
+          <rect width="120" height="120" fill="url(#testimonial-dots)" />
+        </svg>
+      </div>
+
+      <div className="main_container relative z-10">
+        <div className="w-full md:max-w-6xl mx-auto">
+          {/* Centered Header */}
+          <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
             <span className="inline-block px-3.5 py-1 bg-[#064a9b]/10 text-[#064a9b] text-xs font-bold uppercase tracking-wider rounded-full mb-3">
               Client Testimonials
             </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-[#252B42] mb-3 leading-tight">
+            <h2 className="text-3xl md:text-4xl font-bold text-[#252B42] tracking-tight">
               {title}
             </h2>
-            <p className="text-slate-600 text-sm md:text-base leading-relaxed">
-              {description}
-            </p>
+            {description && (
+              <p className="text-slate-500 text-sm md:text-base mt-2.5">
+                {description}
+              </p>
+            )}
           </div>
 
-          {count > 1 && (
-            <div className="flex gap-3 justify-center md:justify-end shrink-0">
-              <button
-                type="button"
-                onClick={() => sliderRef.current?.slickPrev()}
-                className="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-all duration-300 shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
-                aria-label="Previous testimonial"
+          {/* Two-Column Interactive Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* LEFT: Vertical Auto-Scrolling Client List */}
+            <div className="lg:col-span-5">
+              <div
+                className="relative overflow-hidden"
+                style={{ height: `${listViewportHeight}px` }}
               >
-                <MdArrowBack size={20} />
-              </button>
-              <button
-                type="button"
-                onClick={() => sliderRef.current?.slickNext()}
-                className="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-all duration-300 shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
-                aria-label="Next testimonial"
-              >
-                <MdArrowForward size={20} />
-              </button>
-            </div>
-          )}
-        </div>
+                <motion.div
+                  className="flex flex-col"
+                  style={{ gap: `${CARD_GAP}px` }}
+                  animate={{ y: -(windowStart * STEP_OFFSET) }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+                  }
+                >
+                  {reviews.map((review, index) => {
+                    const isActive = index === safeIndex;
+                    return (
+                      <button
+                        key={review?._id || index}
+                        type="button"
+                        onClick={() => handleSelect(index)}
+                        aria-current={isActive ? "true" : undefined}
+                        style={{ height: `${CARD_HEIGHT}px` }}
+                        className={`group relative w-full text-left px-5 rounded-md border flex items-center gap-4 transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b] ${isActive
+                          ? "bg-white border-[#064a9b]/40 shadow-[0_10px_30px_rgba(6,74,155,0.10)]"
+                          : "bg-white/80 border-slate-200/80 hover:border-[#064a9b]/30 hover:bg-white shadow-2xs"
+                          }`}
+                      >
+                        {/* Active left accent bar */}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full transition-all duration-300 ${isActive
+                            ? "bg-[#064a9b] opacity-100"
+                            : "bg-transparent opacity-0"
+                            }`}
+                        />
 
-        {/* Slider */}
-        <div className="testimonial_slider -mx-3">
-          <Slider ref={sliderRef} {...settings}>
-            {reviews.map((review, i) => (
-              <TestimonialCard
-                key={review?._id || i}
-                name={review?.name}
-                role={review?.role}
-                comment={review?.comment}
-                rating={review?.rating}
-                profile={review?.profile}
-              />
-            ))}
-          </Slider>
+                        <ClientAvatar
+                          name={review?.name}
+                          profile={review?.profile}
+                        />
+
+                        <div className="min-w-0 flex-1">
+                          <h3
+                            className={`font-bold text-base sm:text-lg leading-snug truncate transition-colors ${isActive
+                              ? "text-[#064a9b]"
+                              : "text-[#0F2854] group-hover:text-[#064a9b]"
+                              }`}
+                          >
+                            {review?.name}
+                          </h3>
+                          {review?.role && (
+                            <p className="text-xs sm:text-sm text-slate-500 truncate mt-0.5">
+                              {review.role}
+                            </p>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              </div>
+            </div>
+
+            {/* RIGHT: Active Review Quote + Vertical Dots */}
+            <div className="lg:col-span-7 flex items-center gap-6 md:gap-10">
+              <div
+                className="flex-1 min-w-0 py-4 md:py-6"
+                aria-live="polite"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${safeIndex + 1} of ${count}`}
+              >
+                <div className="text-[#064a9b] text-4xl md:text-5xl mb-5">
+                  <ImQuotesLeft aria-hidden="true" />
+                </div>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeReview?._id || safeIndex}
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: 16 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -16 }}
+                    transition={{ duration: 0.35, ease: "easeOut" }}
+                  >
+                    <blockquote className="text-slate-600 text-base sm:text-lg md:text-xl leading-relaxed mb-6">
+                      &ldquo;{activeReview?.comment}&rdquo;
+                    </blockquote>
+
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-1" aria-label={`Rated ${clampedRating} out of 5`}>
+                        {[...Array(5)].map((_, i) => (
+                          <span
+                            key={i}
+                            className={`text-lg ${i < clampedRating
+                              ? "text-amber-400"
+                              : "text-slate-200"
+                              }`}
+                          >
+                            <TiStarFullOutline />
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="text-sm text-slate-500">
+                        <span className="font-semibold text-[#252B42]">
+                          {activeReview?.name}
+                        </span>
+                        {activeReview?.role && (
+                          <span> — {activeReview.role}</span>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Vertical Indicators + Pause/Play Control */}
+              {count > 1 && (
+                <div className="flex flex-col items-center gap-3 shrink-0">
+                  <nav
+                    aria-label="Choose a testimonial"
+                    className="flex flex-col items-center gap-2.5"
+                  >
+                    {reviews.map((review, index) => {
+                      const isActive = index === safeIndex;
+                      return (
+                        <button
+                          key={review?._id || index}
+                          type="button"
+                          onClick={() => handleSelect(index)}
+                          aria-current={isActive ? "true" : undefined}
+                          aria-label={`Show review by ${review?.name || `client ${index + 1}`}`}
+                          className="p-1.5 cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b] rounded-full"
+                        >
+                          <span
+                            className={`block rounded-full transition-all duration-300 ${isActive
+                              ? "w-2.5 h-5 bg-[#064a9b]"
+                              : "w-2.5 h-2.5 border border-[#064a9b]/60 bg-transparent hover:bg-[#064a9b]/30"
+                              }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </nav>
+
+                  {!prefersReducedMotion && (
+                    <button
+                      type="button"
+                      onClick={() => setIsPaused((prev) => !prev)}
+                      aria-label={
+                        isPaused
+                          ? "Play testimonial auto-scroll"
+                          : "Pause testimonial auto-scroll"
+                      }
+                      title={isPaused ? "Play" : "Pause"}
+                      className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-[#064a9b] hover:border-[#064a9b] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                    >
+                      {isPaused ? (
+                        <MdPlayArrow size={16} />
+                      ) : (
+                        <MdPause size={16} />
+                      )}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

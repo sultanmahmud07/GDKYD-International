@@ -1,17 +1,17 @@
 import GetInTouchContent from "./GetInTouchContent";
 
 const GetInTouch = () => {
-  
-  // Prepare simple object to pass to client
   const translations = {
+    eyebrow: "Contact With Us",
     title: "Get in touch",
-    description: "We invite you to connect with us! ",
-    office: "Corporate office",
-    callLabel: "call",
-    wpLabel: "What's App",
-    mailLabel: "Mail",
-    address: "No.321 Dongshen Road, Tangxia Town, Dongguan City, Guangdong Province",
-    socialText: "Let's connect. We are just a click away!",
+    description: "We invite you to connect with us!",
+    callLabel: "CALL ANYTIME",
+    wpLabel: "WHATSAPP DIRECT",
+    mailLabel: "SEND EMAIL",
+    addressLabel: "VISIT OFFICE",
+    phoneValue: "+86-13902617335",
+    address:
+      "No.321 Dongshen Road, Tangxia Town, Dongguan City, Guangdong Province",
   };
 
   const formLabels = {
@@ -23,10 +23,7 @@ const GetInTouch = () => {
   };
 
   return (
-    <GetInTouchContent 
-      translations={translations} 
-      formLabels={formLabels}
-    />
+    <GetInTouchContent translations={translations} formLabels={formLabels} />
   );
 };
 

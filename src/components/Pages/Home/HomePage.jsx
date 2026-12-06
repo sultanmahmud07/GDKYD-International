@@ -36,10 +36,10 @@ const HomePage = async () => {
       <HowWorks></HowWorks>
       <FeaturedVideoShow videos={homePageData?.data?.featured_video}></FeaturedVideoShow>
       <FindProducts></FindProducts>
-      <FAQ></FAQ>
       <ClientTestimonial reviews={reviewData?.data?.data}></ClientTestimonial>
       <GetInTouch></GetInTouch>
       <Partners ourPartners={partnerData?.data}></Partners>
+      <FAQ></FAQ>
     </div>
   )
 }

@@ -22,7 +22,7 @@ const WhyChooseUsContent = ({ title, buttonText, features }) => {
   };
 
   return (
-    <div className="main_container px-4">
+    <div className="main_container">
       {/* Title Animation */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}

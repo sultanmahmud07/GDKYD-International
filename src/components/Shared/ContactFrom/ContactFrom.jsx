@@ -6,6 +6,14 @@ import NumberAndCountry from "../NumberWithCountry/NumberAndCountry";
 import { useRouter } from "next/navigation";
 import { createQuery } from "../../../lib/createQuery";
 
+const INQUIRY_OPTIONS = [
+  "Face Mask Machinery",
+  "Cosmetic & Life Products Making Machinery",
+  "Medical Products Making Machinery",
+  "Packaging Machinery",
+  "Non-Standard Equipment",
+];
+
 const ContactForm = ({ name, phone, email, product, note }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -123,15 +131,11 @@ const ContactForm = ({ name, phone, email, product, note }) => {
           <option disabled value="">
             Select one
           </option>
-          <option value="Face Mask Machinery">Face Mask Machinery</option>
-          <option value="Cosmetic & Life Products Making Machinery">
-            Cosmetic &amp; Life Products Making Machinery
-          </option>
-          <option value="Medical Products Making Machinery">
-            Medical Products Making Machinery
-          </option>
-          <option value="Packaging Machinery">Packaging Machinery</option>
-          <option value="Non-Standard Equipment">Non-Standard Equipment</option>
+          {INQUIRY_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
         </select>
       </div>
       <div className="input_item">

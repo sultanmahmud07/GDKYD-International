@@ -1,110 +1,238 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Link from "next/link";
-import { MdArrowBack, MdArrowForward } from "react-icons/md"; // Using react-icons for cleaner look
+import { MdArrowBack, MdArrowForward } from "react-icons/md";
 import CategoryCard from "./CategoryCard";
 
-const ProductCategory = ({ categories }) => {
-  const sliderRef = useRef(null);
-  
-  const settings = {
+const ProductCategory = ({ categories = [] }) => {
+  const desktopSliderRef = useRef(null);
+  const mobileSliderRef = useRef(null);
+  const [desktopSlide, setDesktopSlide] = useState(0);
+  const [mobileSlide, setMobileSlide] = useState(0);
+
+  const activeCategories = (Array.isArray(categories) ? categories : []).filter(
+    (cat) => !cat?.status || cat.status === "active"
+  );
+
+  const count = activeCategories.length;
+  if (count === 0) {
+    return null;
+  }
+
+  const totalProducts = activeCategories.reduce(
+    (sum, cat) => sum + (Array.isArray(cat?.products) ? cat.products.length : 0),
+    0
+  );
+
+  // Desktop: 3 columns x 2 rows (6 cards in view). If 2..6 items exist, repeat once
+  // so every slot of the 3x2 grid is filled and auto-loop scrolls continuously.
+  const desktopItems =
+    count >= 2 && count <= 6
+      ? [...activeCategories, ...activeCategories]
+      : activeCategories;
+
+  const desktopColumns = [];
+  if (count === 1) {
+    desktopColumns.push([desktopItems[0]]);
+  } else {
+    for (let i = 0; i < desktopItems.length; i += 2) {
+      desktopColumns.push(desktopItems.slice(i, i + 2));
+    }
+  }
+
+  const desktopColumnCount = desktopColumns.length;
+  const desktopSlidesToShow = Math.min(3, desktopColumnCount);
+
+  const desktopSettings = {
     dots: false,
-    infinite: true,
-    speed: 800,               // Slower transition for smoothness
-    autoplay: true,           // Enable Auto Sliding
-    autoplaySpeed: 4000,      // 4 seconds per slide
-    slidesToShow: 3,
+    infinite: desktopColumnCount > desktopSlidesToShow,
+    rows: 1,
+    speed: 700,
+    autoplay: desktopColumnCount > desktopSlidesToShow,
+    autoplaySpeed: 3000,
+    slidesToShow: desktopSlidesToShow,
     slidesToScroll: 1,
-    arrows: false,            // We are using custom external buttons
-    pauseOnHover: true,       // Pause when user hovers to read
-    cssEase: "cubic-bezier(0.87, 0, 0.13, 1)", // Smooth easing function
+    arrows: false,
+    pauseOnHover: true,
+    pauseOnFocus: true,
+    cssEase: "cubic-bezier(0.22, 1, 0.36, 1)",
+    beforeChange: (_, next) => setDesktopSlide(next),
+  };
+
+  // Tablet (2 cards) & Mobile (1 card per slide) horizontal auto-loop
+  const tabletSlidesToShow = Math.min(2, count);
+  const mobileSettings = {
+    dots: false,
+    infinite: count > tabletSlidesToShow,
+    rows: 1,
+    speed: 650,
+    autoplay: count > 1,
+    autoplaySpeed: 3000,
+    slidesToShow: tabletSlidesToShow,
+    slidesToScroll: 1,
+    arrows: false,
+    pauseOnHover: true,
+    pauseOnFocus: true,
+    cssEase: "cubic-bezier(0.22, 1, 0.36, 1)",
+    beforeChange: (_, next) => setMobileSlide(next),
     responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
       {
         breakpoint: 640,
         settings: {
           slidesToShow: 1,
-          centerMode: true,   // Shows part of next slide on mobile
-          centerPadding: "20px",
+          infinite: count > 1,
+          autoplay: count > 1,
         },
       },
     ],
   };
 
+  const desktopSteps = Math.max(1, desktopColumnCount);
+  const desktopWidthPct = 100 / desktopSteps;
+  const desktopLeftPct = (desktopSlide % desktopSteps) * desktopWidthPct;
+
+  const mobileSteps = Math.max(1, count);
+  const mobileWidthPct = 100 / mobileSteps;
+  const mobileLeftPct = (mobileSlide % mobileSteps) * mobileWidthPct;
+
   return (
-    <section className="py-8 md:py-16 bg-slate-50">
-      <div className="main_container px-4 md:px-8 max-w-7xl mx-auto">
-        
+    <section
+      className="py-7 sm:py-12 md:py-16 bg-white"
+      aria-roledescription="carousel"
+      aria-label="Product categories"
+    >
+      <div className="main_container">
         {/* --- HEADER SECTION --- */}
-        <div className="flex flex-col md:flex-row justify-between items-end md:mb-10 gap-4">
-          
-          {/* Title Area */}
-          <div className="text-center md:text-left">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#252B42] mb-2">
-              {"Explore Our Top-Quality Machinery" || "Our Product Categories"}
-            </h2>
-            <p className="text-gray-500 max-w-lg">
-            {"Explore our comprehensive range of automated machinery solutions designed for efficiency." || "Explore our comprehensive range of automated machinery solutions designed for efficiency."}
-            </p>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 sm:mb-8 md:mb-10 gap-3 sm:gap-4">
+          <h2 className="text-xl md:text-4xl font-bold text-[#252B42] tracking-tight">
+            Product categories
+          </h2>
+
+          <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 sm:gap-5">
+            <Link
+              href="/product"
+              className="text-xs md:text-sm font-medium uppercase tracking-wider text-slate-500 hover:text-[#064a9b] transition-colors"
+            >
+              <span className="font-bold text-[#064a9b] underline underline-offset-4 decoration-2 mr-1.5">
+                {totalProducts > 0 ? `${totalProducts}+` : `${count}+`}
+              </span>
+              <span>INDUSTRIAL MACHINERY</span>
+            </Link>
+
+            {count > 1 && (
+              <>
+                {/* Desktop Prev/Next */}
+                {desktopColumnCount > desktopSlidesToShow && (
+                  <div className="hidden lg:flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => desktopSliderRef.current?.slickPrev()}
+                      className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                      aria-label="Previous category slide"
+                    >
+                      <MdArrowBack size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => desktopSliderRef.current?.slickNext()}
+                      className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                      aria-label="Next category slide"
+                    >
+                      <MdArrowForward size={18} />
+                    </button>
+                  </div>
+                )}
+
+                {/* Tablet & Mobile Prev/Next */}
+                <div className="flex lg:hidden items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => mobileSliderRef.current?.slickPrev()}
+                    className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                    aria-label="Previous category slide"
+                  >
+                    <MdArrowBack size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => mobileSliderRef.current?.slickNext()}
+                    className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                    aria-label="Next category slide"
+                  >
+                    <MdArrowForward size={18} />
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* --- DESKTOP SLIDER: 3 Columns x 2 Rows --- */}
+        <div className="hidden lg:block">
+          <div className="-mx-2.5">
+            <Slider ref={desktopSliderRef} {...desktopSettings}>
+              {desktopColumns.map((pair, colIndex) => (
+                <div key={`desktop-col-${colIndex}`} className="outline-none">
+                  <div className="flex flex-col">
+                    {pair.map((part, rowIndex) => (
+                      <CategoryCard
+                        key={`desktop-${part?._id || part?.slug || rowIndex}-${colIndex}-${rowIndex}`}
+                        part={part}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </Slider>
           </div>
 
-          {/* Controls Area (Arrows + View All) */}
-          <div className="flex items-end flex-col gap-4">
-            {/* Custom Arrows */}
-            <div className="flex gap-2">
-              <button
-                onClick={() => sliderRef.current.slickPrev()}
-                className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-all duration-300"
-                aria-label="Previous Slide"
-              >
-                <MdArrowBack size={20} />
-              </button>
-              <button
-                onClick={() => sliderRef.current.slickNext()}
-                className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:bg-[#064a9b] hover:text-white hover:border-[#064a9b] transition-all duration-300"
-                aria-label="Next Slide"
-              >
-                <MdArrowForward size={20} />
-              </button>
+          <div className="mt-8">
+            <div
+              className="relative w-full h-[2px] bg-slate-200 overflow-hidden rounded-full"
+              aria-hidden="true"
+            >
+              <div
+                className="absolute top-0 bottom-0 bg-[#064a9b] transition-all duration-500 ease-out rounded-full"
+                style={{
+                  width: `${desktopWidthPct}%`,
+                  left: `${desktopLeftPct}%`,
+                }}
+              />
             </div>
-
-            {/* View All Button */}
-            <Link href="/product">
-              <button className="bg-[#064a9b] text-white px-6 py-2.5 rounded-lg font-medium text-sm hover:bg-[#053a7a] transition-colors shadow-md hidden md:block">
-                {"VIEW ALL CATEGORIES" || "VIEW ALL CATEGORIES"}
-              </button>
-            </Link>
           </div>
         </div>
 
-        {/* --- SLIDER SECTION --- */}
-        <div className="-mx-3"> {/* Negative margin to offset card padding */}
-          <Slider ref={sliderRef} {...settings}>
-            {categories?.map((part, i) => {
-              return (
-                <CategoryCard key={i} part={part} />
-              );
-            })}
-          </Slider>
-        </div>
+        {/* --- TABLET / MOBILE SLIDER: 1 Card (Mobile) / 2 Cards (Tablet) --- */}
+        <div className="lg:hidden">
+          <div className="-mx-2">
+            <Slider ref={mobileSliderRef} {...mobileSettings}>
+              {activeCategories.map((part, i) => (
+                <CategoryCard
+                  key={`mobile-${part?._id || part?.slug || i}`}
+                  part={part}
+                />
+              ))}
+            </Slider>
+          </div>
 
-        {/* Mobile View All Button (Only shows on small screens) */}
-        <div className="mt-8 text-center md:hidden">
-            <Link href="/product">
-              <button className="bg-[#064a9b] text-white px-8 py-3 rounded-full font-medium shadow-md w-full">
-                {"VIEW ALL CATEGORIES" || "VIEW ALL CATEGORIES"}
-              </button>
-            </Link>
+          <div className="mt-6">
+            <div
+              className="relative w-full h-[2px] bg-slate-200 overflow-hidden rounded-full"
+              aria-hidden="true"
+            >
+              <div
+                className="absolute top-0 bottom-0 bg-[#064a9b] transition-all duration-500 ease-out rounded-full"
+                style={{
+                  width: `${mobileWidthPct}%`,
+                  left: `${mobileLeftPct}%`,
+                }}
+              />
+            </div>
+          </div>
         </div>
-
       </div>
     </section>
   );
