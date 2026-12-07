@@ -14,7 +14,7 @@ export default function NavLink({href, className, ...rest}: ComponentProps<typeo
       aria-current={isActive ? 'page' : undefined}
       className={clsx(
         className,
-        isActive ? 'font-semibold text-[#1976D3]' : ''
+        isActive ? 'font-semibold text-primary' : ''
       )}
       href={href}
       {...rest}

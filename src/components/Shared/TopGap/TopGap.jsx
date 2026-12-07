@@ -2,7 +2,7 @@
 
 const TopGap = () => {
   return (
-   <div className="h-12 md:h-28"></div>
+    <div className="h-12 md:h-24"></div>
   )
 }
 

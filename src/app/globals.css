@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,400;1,500;1,700;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,400;1,500;1,700;1,900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Sacramento&display=swap");
 
 @import "tailwindcss";
@@ -84,11 +84,11 @@ h6 {
 
 /*============== Navbar section code here ==================== */
 nav {
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .nav_shadow {
-  box-shadow: 0px 0px 9px 0px #1976d3;
+  box-shadow: 0 6px 24px rgba(15, 40, 84, 0.08);
 }
 
 /* .nav_logo_side {
@@ -99,15 +99,20 @@ nav {
   width: 20%;
 }
 
+.nav_manu {
+  font-family: "Josefin Sans", sans-serif;
+}
+
 .nav_manu > li > a {
-  transition: 0.5s;
+  transition: color 0.25s ease;
 }
 
 .nav_manu > li > a:hover {
-  color: #1976d3;
+  color: #064a9b;
 }
 
 .sub_nav_manu {
+  font-family: "Roboto", sans-serif;
   display: block;
   overflow: visible;
   opacity: 1;

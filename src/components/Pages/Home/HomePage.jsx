@@ -16,6 +16,7 @@ import TopProducts from "./TopProducts/TopProducts"
 import getPartners from "../../../lib/getPartners"
 import getCategoriesWithSlug from "../../../lib/getCategoriesWithSlug"
 import getReviews from "../../../lib/getReviews"
+import TopGap from "../../Shared/TopGap/TopGap"
 
 const HomePage = async () => {
   const [homeBanner, categories, partnerData, homePageData, reviewData] = await Promise.all([

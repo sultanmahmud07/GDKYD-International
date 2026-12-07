@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { MdOutlineKeyboardDoubleArrowRight } from "react-icons/md";
 import MenuLink from './MenuLink';
 // Testing commit here .....
@@ -22,7 +20,7 @@ const SubMenuForMobile = ({ setNavToggle, openSubMenus, allCategories }) => {
       <MenuLink
         onClick={() => setNavToggle(false)}
         href={"/product"}
-        activeClassName="text-secondary font-semibold"
+        activeClassName="text-primary font-semibold"
         exact={"/product" === "/"}
       >
        {"All Products"}
@@ -40,7 +38,7 @@ const SubMenuForMobile = ({ setNavToggle, openSubMenus, allCategories }) => {
             <MenuLink
               onClick={() => setNavToggle(false)}
               href={`/category/${subService?.slug || subService?._id}`}
-              activeClassName="text-secondary font-semibold"
+              activeClassName="text-primary font-semibold"
               exact={`/category/${subService?.slug || subService?._id}` === "/"}
             >
               {/* {subService?.name_en} */}

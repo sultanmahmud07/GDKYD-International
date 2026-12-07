@@ -1,45 +1,45 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import NavLink from "./NavLink";
 import { useEffect, useState } from "react";
-import logo from "../../../../public/assets/logo/logo.webp";
 import mainLogo from "../../../../public/assets/logo/main-logo.webp";
-import { BsWhatsapp } from "react-icons/bs";
+import { BsTelephonePlus, BsWhatsapp } from "react-icons/bs";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { IoClose } from "react-icons/io5";
-import { usePathname } from "next/navigation";
+import { MdArrowForward, MdVerifiedUser } from "react-icons/md";
 import { TfiEmail } from "react-icons/tfi";
-import { FaSquareXTwitter, FaFacebookF, FaLinkedinIn, FaSquareWhatsapp } from "react-icons/fa6";
-import { BsTelephonePlus } from "react-icons/bs";
+import { FaFacebookF, FaLinkedinIn, FaSquareXTwitter } from "react-icons/fa6";
 import SubMenuBar from "./SubMenuBar";
 import SubMenuForMobile from "./SubMenuForMobile";
 import SafeEmailLink from "../SafeEmailLink";
 import MenuLink from "./MenuLink";
 import GoogleTranslate from "../GoogleTranslate/GoogleTranslate";
+import NavbarSearch from "./NavbarSearch";
+
+const NAV_ITEMS = [
+  { path: "/", title: "Home" },
+  { path: "/product", title: "Product", hasSubMenu: true },
+  { path: "/about", title: "About Us" },
+  { path: "/process", title: "Process" },
+  { path: "/portfolio", title: "Portfolio" },
+  { path: "/news", title: "News" },
+  { path: "/contact", title: "Contact" },
+];
 
 const Navbar = ({ allCategories }) => {
   const [navToggle, setNavToggle] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
-  const [isRoot, setIsRoot] = useState(true);
   const [openSubMenus, setOpenSubMenus] = useState(false);
-  const pathname = usePathname();
-  useEffect(() => {
-    setIsRoot(pathname === "/");
-  }, [pathname]);
+
   useEffect(() => {
     const handleScroll = () => {
-      const offset = window.scrollY;
-      if (offset > 100) {
-        setIsSticky(true);
-      } else {
-        setIsSticky(false);
-      }
+      setIsSticky(window.scrollY > 40);
     };
 
-    window.addEventListener("scroll", handleScroll);
-
-    // Clean up the event listener when the component unmounts
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
@@ -49,217 +49,229 @@ const Navbar = ({ allCategories }) => {
     setMegaMenuOpen(false);
     setNavToggle(false);
   };
-  const toggleSubMenu = () => {
-    setOpenSubMenus(!openSubMenus);
-  };
-  const navData = {
-    menu1: { path: "/", title: "Home", subMenu: "" },
-    menu2: { path: "/product", title: "Product", subMenu: "isMenu" },
-    menu3: { path: "/about", title: "About Us", subMenu: "" },
-    menu4: { path: "/process", title: "Process", subMenu: "" },
-    menu5: { path: "/portfolio", title: "Portfolio", subMenu: "" },
-    menu6: { path: "/news", title: "News", subMenu: "" },
-    menu7: { path: "/contact", title: "Contact", subMenu: "" }
-  };
-  const keys = ["menu1", "menu2", "menu3", "menu4", "menu5", "menu6", "menu7"];
 
   return (
     <nav
-      className={`z-40 w-full fixed left-0 right-0 py-2 lg:py-0  ${isSticky
-        ? "top-0 bg-white nav_shadow"
-        : `top-0 bg-white ${isRoot && "md:bg-[#00000000]"} navber_border`
+      className={`z-40 w-full fixed top-0 left-0 right-0 bg-white border-b border-slate-200/80 transition-all duration-300 ${isSticky ? "nav_shadow" : ""
         }`}
     >
-      <div className="hidden md:block">
-        <div className="w-full grid grid-cols-2 py-1 md:py-1 px-10 bg-secondary">
-          <div className="flex items-center justify-start gap-8 w-full">
+      {/* Top Accent Line + Collapsible Gray Utility Top Bar */}
+      <div
+        className={`hidden md:block bg-[#F1F5F9] overflow-hidden transition-all duration-300 ease-out ${isSticky
+            ? "max-h-0 opacity-0 border-b-0 pointer-events-none"
+            : "max-h-14 opacity-100 border-b border-slate-200/80"
+          }`}
+      >
+        <div
+          aria-hidden="true"
+          className="h-[2.5px] w-full bg-gradient-to-r from-[#0F2854] via-[#064a9b] to-[#4177B7]"
+        />
+        <div className="main_container py-2 flex items-center justify-between gap-4">
+          {/* Left: Badged Contact Info + Certification Note */}
+          <div className="flex items-center gap-4 xl:gap-5">
             <a
               target="_blank"
               rel="noopener noreferrer"
               href="https://api.whatsapp.com/send?phone=+86-13902617335&text=Hello,%20I'm%20interested%20in%20your%20services.%20Could%20you%20share%20more%20details?"
-              className="flex text-sm items-center hover:text-red-600 transition gap-2 text-white"
+              className="group flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-primary transition-colors"
             >
-              <span className="">
-                <BsTelephonePlus />
+              <span className="w-6 h-6 rounded-full bg-white border border-slate-200/80 text-primary group-hover:bg-primary group-hover:border-primary group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
+                <BsTelephonePlus size={11} />
               </span>
-              <span>+86-13902617335</span>
+              <span className="font-semibold text-secondary group-hover:text-primary transition-colors">
+                +86-13902617335
+              </span>
             </a>
-            <SafeEmailLink
-              className="flex text-sm hover:underline hover:text-red-600 transition items-center gap-2 text-white"
-            >
-              <span className="">
-                <TfiEmail />
+
+            <span className="h-3.5 w-px bg-slate-300" aria-hidden="true" />
+
+            <SafeEmailLink className="group flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-primary transition-colors">
+              <span className="w-6 h-6 rounded-full bg-white border border-slate-200/80 text-primary group-hover:bg-primary group-hover:border-primary group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
+                <TfiEmail size={11} />
               </span>
               <SafeEmailLink textOnly={true} />
             </SafeEmailLink>
+
+            <span
+              className="hidden xl:inline-block h-3.5 w-px bg-slate-300"
+              aria-hidden="true"
+            />
+
+            <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+              <MdVerifiedUser className="text-primary" size={14} />
+              <span>ISO 9001 &amp; CE Certified Manufacturer</span>
+            </span>
           </div>
-          <div className="flex items-center justify-end gap-3">
-            <span className="text-white text-sm">Follow Us  :</span>
-            <a
-              target="blank"
-              href="https://x.com/KYD_Precision"
-              className="flex items-center justify-center p-2 hover:bg-primary transition text-white  text-sm md:text-base rounded-full "
+
+          {/* Right: Social Icons + Quick Quote Link */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">
+                Follow Us:
+              </span>
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow KYD on X"
+                href="https://x.com/KYD_Precision"
+                className="w-6 h-6 flex items-center justify-center rounded-full bg-white border border-slate-200/80 text-secondary hover:bg-primary hover:border-primary hover:text-white transition-colors text-[11px] shadow-2xs"
+              >
+                <FaSquareXTwitter />
+              </a>
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow KYD on Facebook"
+                href="https://www.facebook.com/guangdongkyd"
+                className="w-6 h-6 flex items-center justify-center rounded-full bg-white border border-slate-200/80 text-secondary hover:bg-primary hover:border-primary hover:text-white transition-colors text-[11px] shadow-2xs"
+              >
+                <FaFacebookF />
+              </a>
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow KYD on LinkedIn"
+                href="https://www.linkedin.com/company/guangdong-kyd-medical-mask-machinery/"
+                className="w-6 h-6 flex items-center justify-center rounded-full bg-white border border-slate-200/80 text-secondary hover:bg-primary hover:border-primary hover:text-white transition-colors text-[11px] shadow-2xs"
+              >
+                <FaLinkedinIn />
+              </a>
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat with KYD on WhatsApp"
+                href="https://api.whatsapp.com/send?phone=+86-13902617335&text=Hello,%20I'm%20interested%20in%20your%20services.%20Could%20you%20share%20more%20details?"
+                className="w-6 h-6 flex items-center justify-center rounded-full bg-white border border-slate-200/80 text-secondary hover:bg-primary hover:border-primary hover:text-white transition-colors text-[11px] shadow-2xs"
+              >
+                <BsWhatsapp />
+              </a>
+            </div>
+
+            <span className="h-3.5 w-px bg-slate-300" aria-hidden="true" />
+
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-secondary transition-colors"
             >
-              <FaSquareXTwitter />
-            </a>
-            <a
-              target="blank"
-              href="https://www.facebook.com/guangdongkyd"
-              className="flex items-center justify-center p-2 hover:bg-primary transition text-white  text-sm md:text-base rounded-full "
-            >
-              <FaFacebookF />
-            </a>
-            <a
-              target="blank"
-              href="https://www.linkedin.com/company/guangdong-kyd-medical-mask-machinery/"
-              className="flex items-center justify-center p-2 hover:bg-primary transition text-white  text-sm md:text-base rounded-full "
-            >
-              <FaLinkedinIn />
-            </a>
-            <a
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://api.whatsapp.com/send?phone=+86-13902617335&text=Hello,%20I'm%20interested%20in%20your%20services.%20Could%20you%20share%20more%20details?"
-              className="flex items-center justify-center p-2 hover:bg-primary transition text-white text-sm md:text-base rounded-full"
-            >
-              <BsWhatsapp />
-            </a>
+              <span>Request Quote</span>
+              <MdArrowForward size={13} />
+            </Link>
           </div>
         </div>
       </div>
-      <div
-        className={`main_container flex justify-between items-center ${isSticky ? "" : ""
-          }`}
-      >
-        {/*Larges Device Logo  here >>>>>>>>>>>>>>>> */}
-        <div className="nav_logo_side hidden md:block">
-          {isRoot ? (
-            <NavLink href="/">
-              <Image
-                src={isSticky ? mainLogo : logo}
-                alt="logo"
-                width={400}
-                className="w-20"
-                priority
-              />
-            </NavLink>
-          ) : (
-            <NavLink href="/">
-              <Image
-                src={mainLogo}
-                alt="logo"
-                width={400}
-                className="w-20"
-                priority
-              />
-            </NavLink>
-          )}
-        </div>
-        {/* Only for mobile device Logo  */}
-        <div className="nav_logo_side md:hidden">
+
+      {/* Main White Navigation Bar */}
+      <div className="main_container flex justify-between items-center py-2.5 lg:py-0">
+        {/* Logo */}
+        <div className="nav_logo_side shrink-0">
           <NavLink href="/">
-            <Image src={mainLogo} alt="logo" width={400} className="w-20" priority />
+            <Image
+              src={mainLogo}
+              alt="KYD Precision Machinery"
+              width={400}
+              className="w-16 md:w-20"
+              priority
+            />
           </NavLink>
         </div>
 
-        {/* Center NavMenu Design (Desktop) */}
-        <div className="hidden lg:flex items-center justify-center flex-1 mx-2 xl:mx-6">
-          <ul
-            className={`nav_manu flex text-sm uppercase items-center justify-center gap-1 xl:gap-3 px-1 whitespace-nowrap ${isSticky
-              ? " text-[#010749]"
-              : `text-[#010749] ${isRoot && "md:text-white"}`
-              }`}
-          >
-            {keys?.map((key, index) => {
-              const hasSubMenu = navData[key].subMenu === "isMenu";
-              return (
-                <li
-                  key={index}
-                  data-menu-open={hasSubMenu && megaMenuOpen ? "true" : undefined}
-                  onPointerEnter={
-                    hasSubMenu
-                      ? (e) => {
-                          if (e.pointerType !== "touch") setMegaMenuOpen(true);
-                        }
-                      : undefined
-                  }
-                  onPointerLeave={
-                    hasSubMenu
-                      ? (e) => {
-                          if (e.pointerType !== "touch") setMegaMenuOpen(false);
-                        }
-                      : undefined
-                  }
-                  onBlur={
-                    hasSubMenu
-                      ? (e) => {
-                          if (!e.currentTarget.contains(e.relatedTarget)) {
-                            setMegaMenuOpen(false);
-                          }
-                        }
-                      : undefined
-                  }
-                  onKeyDown={
-                    hasSubMenu
-                      ? (e) => {
-                          if (e.key === "Escape") setMegaMenuOpen(false);
-                        }
-                      : undefined
-                  }
-                  className="mx-1 xl:mx-2 py-6 whitespace-nowrap flex items-center"
+        {/* Center Navigation Menu (Desktop) */}
+        <div className="hidden lg:flex items-center justify-center flex-1 mx-3 xl:mx-6">
+          <ul className="nav_manu flex text-[15px] xl:text-[16px] tracking-normal items-center justify-center gap-3 xl:gap-6 px-1 whitespace-nowrap text-secondary">
+            {NAV_ITEMS.map((item) => (
+              <li
+                key={item.path}
+                data-menu-open={item.hasSubMenu && megaMenuOpen ? "true" : undefined}
+                onPointerEnter={
+                  item.hasSubMenu
+                    ? (e) => {
+                      if (e.pointerType !== "touch") setMegaMenuOpen(true);
+                    }
+                    : undefined
+                }
+                onPointerLeave={
+                  item.hasSubMenu
+                    ? (e) => {
+                      if (e.pointerType !== "touch") setMegaMenuOpen(false);
+                    }
+                    : undefined
+                }
+                onBlur={
+                  item.hasSubMenu
+                    ? (e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget)) {
+                        setMegaMenuOpen(false);
+                      }
+                    }
+                    : undefined
+                }
+                onKeyDown={
+                  item.hasSubMenu
+                    ? (e) => {
+                      if (e.key === "Escape") setMegaMenuOpen(false);
+                    }
+                    : undefined
+                }
+                className="mx-1 xl:mx-1.5 py-5 whitespace-nowrap flex items-center"
+              >
+                <NavLink
+                  href={item.path}
+                  onClick={() => setMegaMenuOpen(false)}
+                  className="inline-flex items-center gap-1 whitespace-nowrap font-semibold hover:text-primary transition-colors"
                 >
-                  <NavLink
-                    href={navData[key].path}
-                    onClick={() => setMegaMenuOpen(false)}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <span className="whitespace-nowrap">{navData[key].title}</span>
-                    {hasSubMenu && <span className="arrow"></span>}
-                  </NavLink>
-                  {hasSubMenu && (
-                    <SubMenuBar
-                      allCategories={allCategories}
-                      isOpen={megaMenuOpen}
-                      onClose={closeMegaMenu}
-                    />
+                  <span className="whitespace-nowrap">{item.title}</span>
+                  {item.hasSubMenu && (
+                    <span
+                      aria-hidden="true"
+                      className={`text-sm leading-none font-semibold transition-transform duration-200 ${
+                        megaMenuOpen ? "rotate-45 text-primary" : ""
+                      }`}
+                    >
+                      +
+                    </span>
                   )}
-                </li>
-              );
-            })}
+                </NavLink>
+                {item.hasSubMenu && (
+                  <SubMenuBar
+                    allCategories={allCategories}
+                    isOpen={megaMenuOpen}
+                    onClose={closeMegaMenu}
+                  />
+                )}
+              </li>
+            ))}
           </ul>
         </div>
 
-        {/* Right side controls (Desktop Language switcher & Mobile toggle) */}
-        <div className="flex items-center gap-4">
+        {/* Right Side Controls: Language Switcher + Search Icon + Mobile Menu Button */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <NavbarSearch allCategories={allCategories} />
           <div className="hidden lg:block">
             <GoogleTranslate />
           </div>
 
-          <label className="swap-rotate swap bg-white rounded-full h-8 w-8 lg:hidden cursor-pointer flex items-center justify-center shadow-xs">
-            <input
-              checked={navToggle}
-              onChange={() => setNavToggle((pre) => !pre)}
-              type="checkbox"
-            />
-            <svg
-              className="swap-off fill-current"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 512 512"
-            >
-              <path d="M64,384H448V341.33H64Zm0-106.67H448V234.67H64ZM64,128v42.67H448V128Z" />
-            </svg>
-            <svg
-              className="swap-on fill-current"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 512 512"
-            >
-              <polygon points="400 145.49 366.51 112 256 222.51 145.49 112 112 145.49 222.51 256 112 366.51 145.49 400 256 289.49 366.51 400 400 366.51 289.49 256 400 145.49" />
-            </svg>
-          </label>
+
+          <button
+            type="button"
+            onClick={() => setNavToggle((prev) => !prev)}
+            aria-label={navToggle ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={navToggle}
+            className="lg:hidden w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 text-secondary flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {navToggle ? (
+              <IoClose size={20} />
+            ) : (
+              <svg
+                className="fill-current"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 512 512"
+              >
+                <path d="M64,384H448V341.33H64Zm0-106.67H448V234.67H64ZM64,128v42.67H448V128Z" />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
 
@@ -267,23 +279,25 @@ const Navbar = ({ allCategories }) => {
       {navToggle && (
         <div
           onClick={() => setNavToggle(false)}
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden transition-opacity"
+          className="fixed inset-0 bg-secondary/45 backdrop-blur-xs z-40 lg:hidden transition-opacity"
         />
       )}
 
-      {/* Separate Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       <div
         className={`fixed top-0 ${navToggle ? "left-0" : "-left-full"
           } w-[85%] max-w-[320px] h-screen bg-white shadow-2xl flex flex-col justify-between transition-all duration-300 z-50 p-5 overflow-y-auto lg:hidden`}
       >
         {/* Mobile Drawer Header */}
-        <div className="flex items-center justify-between pb-4 mb-2 border-b border-gray-100">
+        <div className="flex items-center justify-between pb-4 mb-2 border-b border-slate-100">
           <NavLink href="/" onClick={() => setNavToggle(false)}>
-            <Image src={mainLogo} alt="logo" width={100} className="w-16" priority />
+            <Image src={mainLogo} alt="KYD Logo" width={100} className="w-16" priority />
           </NavLink>
           <button
+            type="button"
             onClick={() => setNavToggle(false)}
-            className="p-1.5 rounded-full hover:bg-gray-100 text-gray-500 transition-colors"
+            aria-label="Close menu"
+            className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-secondary transition-colors cursor-pointer"
           >
             <IoClose size={22} />
           </button>
@@ -291,22 +305,22 @@ const Navbar = ({ allCategories }) => {
 
         {/* Mobile Navigation List */}
         <div className="flex-grow overflow-y-auto">
-          <ul className="mobile_nav_menu font-medium text-[15px] flex flex-col gap-1 text-[#010749]">
-            {keys?.map((key, index) => (
-              <li key={index} className="rounded-xl overflow-hidden">
-                {navData[key].subMenu == "isMenu" ? (
+          <ul className="mobile_nav_menu font-medium text-[15px] flex flex-col gap-1 text-secondary">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.path} className="rounded-xl overflow-hidden">
+                {item.hasSubMenu ? (
                   <div>
                     <div
-                      onClick={() => toggleSubMenu()}
-                      className="flex items-center justify-between p-3 px-4 hover:bg-gray-50 cursor-pointer rounded-xl transition-colors"
+                      onClick={() => setOpenSubMenus((prev) => !prev)}
+                      className="flex items-center justify-between p-3 px-4 hover:bg-slate-50 cursor-pointer rounded-xl transition-colors"
                     >
-                      <span>{navData[key].title}</span>
+                      <span>{item.title}</span>
                       {openSubMenus ? (
                         <span className="text-lg text-primary">
                           <IoIosArrowUp />
                         </span>
                       ) : (
-                        <span className="text-lg text-gray-400">
+                        <span className="text-lg text-slate-400">
                           <IoIosArrowDown />
                         </span>
                       )}
@@ -322,12 +336,12 @@ const Navbar = ({ allCategories }) => {
                 ) : (
                   <MenuLink
                     onClick={() => setNavToggle(false)}
-                    href={navData[key].path}
-                    activeClassName="text-primary font-semibold bg-blue-50/60"
-                    exact={navData[key].path === "/"}
-                    className="block p-3 px-4 rounded-xl hover:bg-gray-50 transition-colors"
+                    href={item.path}
+                    activeClassName="text-primary font-semibold bg-primary/10"
+                    exact={item.path === "/"}
+                    className="block p-3 px-4 rounded-xl hover:bg-slate-50 transition-colors"
                   >
-                    {navData[key].title}
+                    {item.title}
                   </MenuLink>
                 )}
               </li>
@@ -336,7 +350,7 @@ const Navbar = ({ allCategories }) => {
         </div>
 
         {/* Mobile Bottom Docked Language Switcher */}
-        <div className="mt-auto pt-4 border-t border-gray-100">
+        <div className="mt-auto pt-4 border-t border-slate-100">
           <GoogleTranslate />
         </div>
       </div>

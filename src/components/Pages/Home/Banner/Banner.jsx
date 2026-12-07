@@ -1,137 +1,347 @@
 "use client";
-import Slider from "react-slick";
+
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import { 
-  MdOutlineKeyboardDoubleArrowDown, 
-  MdArrowBackIos, 
-  MdArrowForwardIos 
-} from "react-icons/md";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  MdArrowBackIos,
+  MdArrowForward,
+  MdArrowForwardIos,
+  MdOutlineRequestQuote,
+  MdOutlineSpeed,
+  MdPrecisionManufacturing,
+  MdSupportAgent,
+  MdVerifiedUser,
+} from "react-icons/md";
+import fallbackImg from "../../../../../public/assets/home-img/factory-bg.jpg";
 
-// 1. Next Arrow (Stays on the far right)
-const NextArrow = ({ onClick }) => {
-  return (
-    <div
-      className="absolute bottom-10 left-16 md:left-28 z-20 -translate-y-1/2 cursor-pointer p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm border border-white/30 rounded-full text-white transition-all duration-300 shadow-lg"
-      onClick={onClick}
-    >
-      <MdArrowForwardIos size={20} />
-    </div>
-  );
+const SLIDE_DURATION_MS = 6500;
+
+const DEFAULT_HIGHLIGHTS = [
+  { icon: MdVerifiedUser, label: "ISO 9001 & CE Certified" },
+  { icon: MdOutlineSpeed, label: "High-Speed Ultrasonic Lines" },
+  { icon: MdSupportAgent, label: "Global Engineering Support" },
+];
+
+const contentContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+    },
+  },
+  exit: {
+    transition: {
+      staggerChildren: 0.05,
+      staggerDirection: -1,
+    },
+  },
 };
 
-// 2. Prev Arrow (Moved to the left side, sitting next to the Next arrow)
-const PrevArrow = ({ onClick }) => {
-  return (
-    <div
-      // Changed 'left-4' to 'left-16' (mobile) and 'left-24' (desktop) to group them
-      className="absolute bottom-10 left-2 md:left-10 z-20 -translate-y-1/2 cursor-pointer p-3 pl-4 bg-white/20 hover:bg-white/40 backdrop-blur-sm border border-white/30 rounded-full text-white transition-all duration-300 shadow-lg"
-      onClick={onClick}
-    >
-      <MdArrowBackIos size={20} />
-    </div>
-  );
+const blockItemVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: {
+    opacity: 0,
+    y: -12,
+    transition: { duration: 0.24, ease: "easeIn" },
+  },
 };
 
-const Banner = ({ data }) => {
-  const settings = {
-    dots: true,
-    fade: true,
-    autoplay: true,
-    infinite: true,
-    speed: 1000,           // Slower speed for smoother transition
-    autoplaySpeed: 5000,   // Delay between slides (5 seconds)
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    waitForAnimate: false,
-    pauseOnHover: false,   // Keeps sliding on hover
-    nextArrow: <NextArrow />,
-    prevArrow: <PrevArrow />,
-   // Custom container for the dots (positions them at the bottom)
-    appendDots: dots => (
-      <div
-        style={{
-          bottom: "30px", // Adjusts vertical position
-        }}
-      >
-        <ul className="m-0 flex justify-center"> {dots} </ul>
-      </div>
-    ),
+const letterContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.018,
+      delayChildren: 0.04,
+    },
+  },
+  exit: {
+    transition: {
+      staggerChildren: 0.008,
+      staggerDirection: -1,
+    },
+  },
+};
 
-    // Custom actual dot element
-    customPaging: i => (
-      <div className="w-3 h-3 rounded-full bg-white/50 hover:bg-white transition-all duration-300 custom-dot">
-        {/* The slider adds a "slick-active" class to the parent <li>, 
-            so we use CSS to target the active state below */}
-      </div>
-    )
+const letterVariants = {
+  hidden: { opacity: 0, y: 16, filter: "blur(4px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    filter: "blur(3px)",
+    transition: { duration: 0.18, ease: "easeIn" },
+  },
+};
+
+const Banner = ({ data = [] }) => {
+  const slides = useMemo(() => {
+    return Array.isArray(data) ? data.filter(Boolean) : [];
+  }, [data]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const totalSlides = slides.length;
+  const safeIndex =
+    totalSlides > 0 && activeIndex < totalSlides ? activeIndex : 0;
+  const currentSlide = slides[safeIndex];
+
+  useEffect(() => {
+    if (totalSlides <= 1 || isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % totalSlides);
+    }, SLIDE_DURATION_MS);
+    return () => clearInterval(timer);
+  }, [totalSlides, isPaused]);
+
+  if (totalSlides === 0) {
+    return null;
+  }
+
+  const goToPrev = () => {
+    setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
   };
 
+  const goToNext = () => {
+    setActiveIndex((prev) => (prev + 1) % totalSlides);
+  };
+
+  const badgeText =
+    currentSlide?.badge_en || "Medical & Nonwoven Machinery Manufacturer";
+  const ctaLabel = currentSlide?.ctaText_en || "Explore Machines";
+  const ctaHref = currentSlide?.ctaLink || "/product";
+  const titleText = currentSlide?.title_en || "";
+  const titleWords = titleText ? titleText.split(" ") : [];
+
+  const dynamicHighlights =
+    Array.isArray(currentSlide?.highlights) && currentSlide.highlights.length > 0
+      ? currentSlide.highlights.slice(0, 3).map((item, idx) => ({
+        icon: DEFAULT_HIGHLIGHTS[idx % DEFAULT_HIGHLIGHTS.length].icon,
+        label: typeof item === "string" ? item : item?.label || "",
+      }))
+      : DEFAULT_HIGHLIGHTS;
+
   return (
-    <div id="banner" className="md:banner overflow-hidden relative group h-screen md:h-[800px]">
-      <div className="slider-container w-full h-full">
-        <Slider {...settings}>
-          {data?.map((slider, i) => {
-            return (
-              <div
-                id="banner_slider"
-                key={i}
-                className="relative w-full h-screen md:h-[800px] outline-none" // outline-none removes blue click border
+    <section
+      aria-label="Home Hero Banner"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative w-full min-h-[97dvh] flex flex-col pt-14 md:pt-[108px] bg-white"
+    >
+      <div className="relative w-full flex-1 overflow-hidden bg-secondary flex flex-col justify-between">
+        {/* Smooth Overlapping Image Crossfade + Gentle Ken Burns Motion */}
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={currentSlide?._id || safeIndex}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              opacity: { duration: 0.9, ease: "easeInOut" },
+              scale: { duration: 7, ease: "easeOut" },
+            }}
+            className="absolute inset-0 z-0"
+          >
+            <Image
+              src={currentSlide?.image || fallbackImg}
+              alt={titleText || "KYD Medical Machinery"}
+              fill
+              sizes="100vw"
+              priority={safeIndex === 0}
+              className="object-cover"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Left-Weighted Navy Gradient Scrim (Keeps Right Side Image Clear) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-[1] bg-gradient-to-r from-[#0F2854]/92 via-[#0F2854]/68 to-[#0F2854]/15"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-[1] bg-gradient-to-t from-[#0F2854]/80 via-transparent to-[#0F2854]/20"
+        />
+
+        {/* Main Left-Aligned Dynamic Content (Staggered One-by-One + Letter-by-Letter Title) */}
+        <div className="main_container relative z-10 flex-1 flex items-center py-12 md:py-16">
+          <div className="max-w-2xl w-full text-left">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`content-${currentSlide?._id || safeIndex}`}
+                variants={contentContainerVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="flex flex-col items-start gap-5"
               >
-                {/* Text Content Overlay */}
-                <div className="contain absolute top-0 left-0 w-full h-full z-10 pointer-events-none">
-                  {/* pointer-events-none allows clicking through the text layer to the image if needed */}
-                  <div className="main_container pt-9 flex justify-center items-center flex-col gap-7 w-full h-full text-white pointer-events-auto">
-                    
-                    <h2 className="text-3xl md:text-center text-white font-bold md:text-5xl lg:text-6xl capitalize tracking-wide drop-shadow-md">
-                      {slider?.title_en}
-                    </h2>
-                    
-                    <p className="text-white text-center md:w-2/3 text-sm md:text-xl px-4 drop-shadow-sm font-light">
-                      {slider?.description_en}
-                    </p>
-                    
-                    <div className="w-full flex items-center justify-center pt-8">
-                      <Link href={"/product"}>
-                        <button
-                          type="button"
-                          className="bg-primary hover:bg-blue-700 uppercase font-semibold text-white py-4 px-10 transition-colors duration-300 shadow-lg"
-                        >
-                          Explore Now
-                        </button>
-                      </Link>
-                    </div>
+                {/* 1. Eyebrow Badge */}
+                <motion.div
+                  variants={blockItemVariants}
+                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm"
+                >
+                  <MdPrecisionManufacturing
+                    size={16}
+                    className="text-[#86BCFC] shrink-0"
+                  />
+                  <span className="text-[10px]  font-semibold uppercase tracking-wider text-[#86BCFC]">
+                    {badgeText}
+                  </span>
+                </motion.div>
 
-                  </div>
-                </div>
-
-                {/* Background Image */}
-                <Image
-                  width={1600}
-                  height={900}
-                  src={`${slider?.image}`}
-                  alt="banner-image"
-                  className="w-full h-full object-cover"
-                  priority={i === 0}
-                />
-
-                {/* Scroll Down Indicator */}
-                <div className="absolute left-0 bottom-8 flex justify-end w-full z-20">
-                  <div className="flex flex-col items-center text-[10px] gap-1 uppercase text-white/80 animate-bounce pr-10">
-                    <span className="text-2xl">
-                      <MdOutlineKeyboardDoubleArrowDown />
+                {/* 2. Dynamic Heading — Letters Come In & Exit One by One */}
+                {titleText && (
+                  <motion.h1
+                    variants={letterContainerVariants}
+                    className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-bold text-white leading-[1.14] tracking-tight border-l-4 border-[#86BCFC] pl-4 sm:pl-5"
+                  >
+                    <span className="sr-only">{titleText}</span>
+                    <span aria-hidden="true" className="inline">
+                      {titleWords.map((word, wordIdx) => (
+                        <span key={`${word}-${wordIdx}`}>
+                          <span className="inline-block whitespace-nowrap">
+                            {Array.from(word).map((char, charIdx) => (
+                              <motion.span
+                                key={`${wordIdx}-${charIdx}`}
+                                variants={letterVariants}
+                                className="inline-block"
+                              >
+                                {char}
+                              </motion.span>
+                            ))}
+                          </span>
+                          {wordIdx < titleWords.length - 1 ? " " : ""}
+                        </span>
+                      ))}
                     </span>
-                    <span className="tracking-widest">scroll down</span>
+                  </motion.h1>
+                )}
+
+                {/* 3. Dynamic Description */}
+                {currentSlide?.description_en && (
+                  <motion.p
+                    variants={blockItemVariants}
+                    className="text-slate-100/95 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl font-normal"
+                  >
+                    {currentSlide.description_en}
+                  </motion.p>
+                )}
+
+                {/* 4. CTA Buttons */}
+                <motion.div
+                  variants={blockItemVariants}
+                  className="flex flex-wrap items-center gap-3.5 pt-2"
+                >
+                  <Link
+                    href={ctaHref}
+                    className="group inline-flex items-center gap-2.5 bg-primary hover:bg-[#1976D3] text-white text-sm font-semibold px-6 sm:px-7 py-3.5 rounded-full shadow-[0_12px_28px_rgba(6,74,155,0.45)] transition-all duration-300"
+                  >
+                    <span>{ctaLabel}</span>
+                    <MdArrowForward
+                      size={17}
+                      className="group-hover:translate-x-1 transition-transform duration-300"
+                    />
+                  </Link>
+
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-sm text-white text-sm font-semibold px-6 py-3.5 rounded-full transition-all duration-300"
+                  >
+                    <MdOutlineRequestQuote
+                      size={17}
+                      className="text-[#86BCFC]"
+                    />
+                    <span>Request a Quote</span>
+                  </Link>
+                </motion.div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Bottom Glassmorphic Icon Highlights + Smooth Slide Navigation */}
+        <div className="relative z-10 border-t border-white/15 bg-[#0F2854]/45 backdrop-blur-sm">
+          <div className="main_container py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-4">
+            {/* Left Engineering Highlights with Staggered Slide Transition */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`highlights-${currentSlide?._id || safeIndex}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="flex flex-wrap items-center gap-x-6 gap-y-2"
+              >
+                {dynamicHighlights.map(({ icon: Icon, label }, idx) => (
+                  <div
+                    key={`${label}-${idx}`}
+                    className="flex items-center gap-2 text-xs sm:text-sm text-slate-200 font-medium"
+                  >
+                    <span className="w-7 h-7 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-[#86BCFC] shrink-0">
+                      <Icon size={15} />
+                    </span>
+                    <span>{label}</span>
                   </div>
+                ))}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Right Slider Controls */}
+            {totalSlides > 1 && (
+              <div className="flex items-center gap-3 ml-auto">
+                <div className="flex items-center gap-1.5 mr-1">
+                  {slides.map((slide, idx) => {
+                    const isActive = idx === safeIndex;
+                    return (
+                      <button
+                        key={slide?._id || idx}
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        aria-label={`Go to slide ${idx + 1}`}
+                        aria-current={isActive ? "true" : undefined}
+                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${isActive
+                          ? "w-7 bg-[#86BCFC]"
+                          : "w-2 bg-white/40 hover:bg-white/75"
+                          }`}
+                      />
+                    );
+                  })}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={goToPrev}
+                  aria-label="Previous banner slide"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-primary border border-white/20 text-white flex items-center justify-center pl-1 transition-colors duration-200 cursor-pointer"
+                >
+                  <MdArrowBackIos size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={goToNext}
+                  aria-label="Next banner slide"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-primary border border-white/20 text-white flex items-center justify-center transition-colors duration-200 cursor-pointer"
+                >
+                  <MdArrowForwardIos size={13} />
+                </button>
               </div>
-            );
-          })}
-        </Slider>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

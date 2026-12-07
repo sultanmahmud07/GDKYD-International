@@ -1,15 +1,20 @@
 export default function robots() {
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: [
-        '/admin/',
-        '/private/',
-        '/assets/home-img/gdkyd_video.mp4'
-      ],
-      disallow: '/private/',
-    },
-    sitemap: 'https://gdkyd.com/sitemap.xml',
-  }
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: [
+          "/admin/",
+          "/private/",
+          "/api/",
+          "/profile/",
+          "/success/",
+          "/assets/home-img/gdkyd_video.mp4",
+        ],
+      },
+    ],
+    sitemap: "https://gdkyd.com/sitemap.xml",
+    host: "https://gdkyd.com",
+  };
 }

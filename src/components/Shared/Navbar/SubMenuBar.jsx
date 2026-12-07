@@ -87,7 +87,7 @@ const SubMenuBar = ({ allCategories, isOpen = false, onClose, setNavToggle }) =>
     <div
       ref={menuRef}
       hidden
-      className="sub_nav_manu absolute top-full left-0 right-0 w-full z-40 bg-white text-slate-800 border-t border-slate-100 shadow-[0_20px_50px_rgba(15,23,42,0.12)] whitespace-normal normal-case"
+      className="sub_nav_manu absolute top-full left-0 right-0 w-full z-40 bg-white text-slate-800 border-t border-slate-100 shadow-[0_20px_50px_rgba(15,23,42,0.12)] font-normal tracking-normal whitespace-normal normal-case"
     >
       <div className="sub_nav_manu_scroll">
         <div className="main_container py-7 px-4 md:px-8">
@@ -106,7 +106,7 @@ const SubMenuBar = ({ allCategories, isOpen = false, onClose, setNavToggle }) =>
                   <NavLink
                     onClick={handleLinkClick}
                     href={`/category/${service?.slug || service?._id}`}
-                    className="text-[13px] font-semibold uppercase tracking-wider pb-2.5 mb-2.5 border-b border-slate-200 text-[#0F2854] hover:text-primary flex items-center justify-between gap-2 transition-colors break-words"
+                    className="text-[13px] font-semibold uppercase tracking-wider pb-2.5 mb-2.5 border-b border-slate-200 text-secondary hover:text-primary flex items-center justify-between gap-2 transition-colors break-words"
                   >
                     <span>{service?.name_en}</span>
                     {products.length > 0 && (
@@ -122,7 +122,7 @@ const SubMenuBar = ({ allCategories, isOpen = false, onClose, setNavToggle }) =>
                         <NavLink
                           onClick={handleLinkClick}
                           href={`/product/${product?.slug || product?._id}`}
-                          className="text-[13px] block px-2.5 py-1.5 -mx-2.5 rounded-md text-slate-600 hover:text-primary hover:bg-slate-50 leading-snug transition-colors break-words normal-case"
+                          className="text-[13px] font-normal block px-2.5 py-1.5 -mx-2.5 rounded-md text-slate-600 hover:text-primary hover:bg-slate-50 leading-snug transition-colors break-words normal-case"
                         >
                           {product?.title_en}
                         </NavLink>
@@ -135,7 +135,7 @@ const SubMenuBar = ({ allCategories, isOpen = false, onClose, setNavToggle }) =>
                       type="button"
                       onClick={() => toggleCategory(categoryKey)}
                       aria-expanded={isExpanded}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-[#0F2854] py-1 transition-colors cursor-pointer self-start"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-secondary py-1 transition-colors cursor-pointer self-start"
                     >
                       <span>
                         {isExpanded
