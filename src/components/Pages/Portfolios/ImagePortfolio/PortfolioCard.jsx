@@ -1,97 +1,128 @@
 "use client";
-import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { MdArrowOutward, MdPrecisionManufacturing } from "react-icons/md";
+import fallbackImg from "../../../../../public/assets/no-image.webp";
 
-const PortfolioGrid = ({ items }) => {
+const PortfolioGrid = ({ items = [] }) => {
+  const list = Array.isArray(items) ? items : [];
+
+  if (list.length === 0) {
+    return (
+      <div className="py-12 text-center text-slate-500 border border-slate-200/80 rounded-2xl bg-[#F8FAFC]">
+        No portfolio projects available at the moment.
+      </div>
+    );
+  }
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
-      {items?.map((portfolio, i) => (
-        <TechCard key={portfolio._id || i} portfolio={portfolio} index={i} />
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+      {list.map((portfolio, i) => (
+        <TechCard
+          key={portfolio?._id || portfolio?.slug || i}
+          portfolio={portfolio}
+          index={i}
+        />
       ))}
     </div>
   );
 };
 
-const TechCard = ({ portfolio, locale, index }) => {
-    const name = portfolio?.name_en;
+const TechCard = ({ portfolio, index }) => {
+  const name = portfolio?.name_en || "KYD Machinery Project";
+  const description = portfolio?.description_en || "";
+  const isTeal = index % 2 === 0;
+  const accentText = isTeal ? "text-[#0F766E]" : "text-[#064a9b]";
+  const accentBar = isTeal ? "bg-[#0F766E]" : "bg-[#064a9b]";
+  const accentBorder = isTeal
+    ? "border-[#0F766E]"
+    : "border-[#064a9b]";
+  const hoverCtaBg = isTeal
+    ? "group-hover:bg-[#0F766E] group-hover:border-[#0F766E]"
+    : "group-hover:bg-[#064a9b] group-hover:border-[#064a9b]";
+  const stepNumber = String(index + 1).padStart(2, "0");
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ delay: index * 0.1, duration: 0.5 }}
-      className="group relative bg-white"
+      transition={{ delay: Math.min(index * 0.07, 0.35), duration: 0.45 }}
+      className="h-full"
     >
-      <Link href={`/portfolio/${portfolio?.slug}`} className="block h-full">
-        
-        {/* --- 1. THE IMAGE AREA (Technical View) --- */}
-        <div className="relative h-[300px] w-full overflow-hidden bg-gray-50 mb-5">
-            
-            {/* The Image */}
-            <Image
-                src={portfolio?.image}
-                alt={name}
-                fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="object-cover transition-all duration-700 group-hover:scale-105 group-hover:contrast-105"
-            />
+      <Link
+        href={`/portfolio/${portfolio?.slug}`}
+        className="group flex flex-col h-full bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:border-[#0F766E]/40 hover:shadow-[0_14px_35px_rgba(15,40,84,0.08)] transition-all duration-300"
+      >
+        {/* Top Accent Strip */}
+        <div className={`h-1 w-full ${accentBar} opacity-85`} />
 
-            {/* Overlay Gradient (Subtle tech grid could go here) */}
-            <div className="absolute inset-0 bg-[#064a9b]/0 group-hover:bg-[#064a9b]/5 transition-colors duration-300" />
+        {/* Image Area */}
+        <div className="relative h-[250px] sm:h-[270px] w-full overflow-hidden bg-[#F4F7FA]">
+          <Image
+            src={portfolio?.image || fallbackImg}
+            alt={name}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
+          />
 
-            {/* --- UNIQUE: The 4 Focus Brackets (Animated) --- */}
-            {/* Top Left */}
-            <span className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-[#064a9b] opacity-0 -translate-x-2 -translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 ease-out" />
-            {/* Top Right */}
-            <span className="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-[#064a9b] opacity-0 translate-x-2 -translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 ease-out" />
-            {/* Bottom Left */}
-            <span className="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-[#064a9b] opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 ease-out" />
-            {/* Bottom Right */}
-            <span className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-[#064a9b] opacity-0 translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300 ease-out" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F2854]/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-            {/* Status Tag */}
-            <div className="absolute top-4 left-4 bg-white/90 backdrop-blur text-[10px] font-mono uppercase tracking-widest px-2 py-1 flex items-center gap-2 border border-gray-200 group-hover:opacity-0 transition-opacity">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                <span>Active</span>
-            </div>
+          {/* Animated Precision Focus Brackets */}
+          <span
+            className={`absolute top-4 left-4 w-7 h-7 border-t-2 border-l-2 ${accentBorder} opacity-0 -translate-x-1.5 -translate-y-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300`}
+          />
+          <span
+            className={`absolute top-4 right-4 w-7 h-7 border-t-2 border-r-2 ${accentBorder} opacity-0 translate-x-1.5 -translate-y-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300`}
+          />
+          <span
+            className={`absolute bottom-4 left-4 w-7 h-7 border-b-2 border-l-2 ${accentBorder} opacity-0 -translate-x-1.5 translate-y-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300`}
+          />
+          <span
+            className={`absolute bottom-4 right-4 w-7 h-7 border-b-2 border-r-2 ${accentBorder} opacity-0 translate-x-1.5 translate-y-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-300`}
+          />
+
+          {/* Top Left Index Badge */}
+          <div className="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-sm text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-slate-200/80 text-[#0F2854] group-hover:opacity-0 transition-opacity">
+            <span className={`w-1.5 h-1.5 rounded-full ${accentBar}`} />
+            <span>Project #{stepNumber}</span>
+          </div>
         </div>
 
-        {/* --- 2. THE INFO AREA (Industrial Label) --- */}
-        <div className="relative pl-4 border-l-2 border-gray-200 group-hover:border-[#064a9b] transition-colors duration-300">
-            
-            {/* Decorative Number */}
-            <span className="text-4xl font-black text-gray-100 absolute -top-10 right-0 -z-10 select-none group-hover:text-blue-50 transition-colors">
-                0{index + 1}
+        {/* Card Content */}
+        <div className="p-6 flex flex-col flex-1">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-2.5">
+            <MdPrecisionManufacturing className={accentText} size={16} />
+            <span className={accentText}>KYD Series</span>
+          </div>
+
+          <h2 className="text-lg md:text-xl font-bold text-[#0F2854] leading-snug line-clamp-2 group-hover:text-[#0F766E] transition-colors mb-2.5">
+            {name}
+          </h2>
+
+          {description && (
+            <p className="text-slate-500 text-sm leading-relaxed line-clamp-2 mb-5">
+              {description}
+            </p>
+          )}
+
+          {/* Footer Action Row */}
+          <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <span className={`text-xs font-bold uppercase tracking-wider ${accentText}`}>
+              View Case Study
             </span>
-
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                     {/* Subtitle / Category */}
-                    <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                        <MdPrecisionManufacturing className="text-[#064a9b]" />
-                        <span>KYD Series</span>
-                    </div>
-
-                    {/* Main Title */}
-                    <h3 className="text-md md:text-xl font-bold text-[#252B42] leading-tight group-hover:text-[#064a9b] transition-colors">
-                        {name.slice(0, 60)}{name.length > 60 ? "..." : ""}
-                    </h3>
-                </div>
-
-                {/* Circle Arrow Button */}
-                <div className="shrink-0 w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 group-hover:bg-[#064a9b] group-hover:border-[#064a9b] group-hover:text-white transition-all duration-300">
-                    <MdArrowOutward className="group-hover:rotate-45 transition-transform duration-300" />
-                </div>
-            </div>
-
-            {/* Bottom Line Progress (Fills on hover) */}
-            <div className="absolute -bottom-4 left-0 w-0 h-0.5 bg-[#064a9b] group-hover:w-full transition-all duration-700 ease-in-out"></div>
+            <span
+              className={`w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 ${hoverCtaBg} group-hover:text-white transition-all duration-300`}
+            >
+              <MdArrowOutward
+                size={17}
+                className="group-hover:rotate-45 transition-transform duration-300"
+              />
+            </span>
+          </div>
         </div>
-
       </Link>
     </motion.div>
   );

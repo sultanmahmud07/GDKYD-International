@@ -27,7 +27,16 @@ const OurPartner = ({ ourPartners = [] }) => {
   }));
 
   return (
-    <section className="py-10 md:py-20 bg-white overflow-hidden">
+    <section className="py-12 md:py-16 bg-white border-t border-slate-100 overflow-hidden">
+      <div className="main_container mb-8 md:mb-10 text-center">
+        <span className="inline-block px-3.5 py-1 bg-[#064a9b]/10 text-[#064a9b] text-xs font-bold uppercase tracking-wider rounded-full mb-2">
+          Trusted Worldwide
+        </span>
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#0F2854] tracking-tight">
+          Our Global Partners
+        </h2>
+      </div>
+
       <div className="flex flex-col gap-6 md:gap-10 relative">
         {/* --- ROW 1: Slides Left --- */}
         <div className="relative w-full overflow-hidden py-3">

@@ -49,14 +49,14 @@ const WhyChooseUs = () => {
   ];
 
   return (
-    <div className="py-5 md:py-8 bg-[#E4E5DF]">
-      {/* Pass pure data to the client component */}
-      <WhyChooseUsContent 
-        title="Why Choose Us: Because Your Success is Our Priority"
+    <section className="py-14 md:py-20 bg-[#F4F7FA]">
+      <WhyChooseUsContent
+        eyebrow="Our Strengths"
+        title="Why Choose Us."
         buttonText="SEE OUR WORK"
         features={featuresData}
       />
-    </div>
+    </section>
   );
 };
 

@@ -19,8 +19,8 @@ export async function generateMetadata({ params }) {
   }
 
   return {
-    title: `${process.title_en} | KYD Manufacturing Process`,
-    description: process.description_en || undefined,
+    title: process.metaTitle || `${process.title_en} | KYD Manufacturing Process`,
+    description: process.metaDescription || process.description_en || undefined,
   };
 }
 
