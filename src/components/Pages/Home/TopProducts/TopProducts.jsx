@@ -14,10 +14,10 @@ const TopProducts = async () => {
                 {/* Centered Section Header */}
                 <div className="text-center w-full md:max-w-2xl mx-auto mb-8 md:mb-12">
                     <span className="inline-block px-3.5 py-1 bg-[#064a9b]/10 text-[#064a9b] text-[10px] md:text-xs font-bold uppercase tracking-wider rounded-full mb-2 md:mb-3">
-                        Best Sellers
+                        Featured Equipment
                     </span>
                     <h2 className="text-xl md:text-4xl font-bold text-[#252B42] mb-3 leading-tight">
-                        Our Top Selling Machinery
+                        Our Flagship Production Machinery
                     </h2>
                     {/* <p className="text-slate-500 text-sm md:text-base leading-relaxed">
                         Discover our most popular automated solutions, trusted by

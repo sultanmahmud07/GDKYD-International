@@ -35,7 +35,7 @@ export default async function Page() {
     <div>
       <TopGap />
       <AboutBanner banner={banner?.data} />
-      <WhoWeAre teamMember={teamMembers?.data?.[0]} />
+      <WhoWeAre />
       <WeDo />
       <Facilities />
       <OurPartner ourPartners={partnerData?.data} />

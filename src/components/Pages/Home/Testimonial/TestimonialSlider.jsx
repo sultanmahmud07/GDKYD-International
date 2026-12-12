@@ -3,9 +3,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ImQuotesLeft } from "react-icons/im";
+import { ImQuotesLeft, ImQuotesRight } from "react-icons/im";
 import { TiStarFullOutline } from "react-icons/ti";
-import { MdPause, MdPlayArrow } from "react-icons/md";
+import {
+  MdArrowBack,
+  MdArrowForward,
+  MdPause,
+  MdPlayArrow,
+  MdVerified,
+} from "react-icons/md";
 
 const CARD_HEIGHT = 92;
 const CARD_GAP = 14;
@@ -257,111 +263,176 @@ const TestimonialSlider = ({
               </div>
             </div>
 
-            {/* RIGHT: Active Review Quote + Vertical Dots */}
-            <div className="lg:col-span-7 flex items-center gap-6 md:gap-10">
+            {/* RIGHT: Active Review Quote Card + Integrated Controls */}
+            <div className="lg:col-span-7">
               <div
-                className="flex-1 min-w-0 py-4 md:py-6"
+                className="relative bg-white rounded-2xl border border-slate-200/80 shadow-[0_14px_40px_rgba(15,40,84,0.07)] p-6 sm:p-8 md:p-10 overflow-hidden"
                 aria-live="polite"
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${safeIndex + 1} of ${count}`}
               >
-                <div className="text-[#064a9b] text-4xl md:text-5xl mb-5">
-                  <ImQuotesLeft aria-hidden="true" />
+                {/* Top Brand Accent Line */}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0F2854] via-[#064a9b] to-[#86BCFC]"
+                />
+
+                {/* Subtle Decorative Quote Watermark */}
+                <ImQuotesRight
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute top-6 right-6 text-6xl md:text-7xl text-[#064a9b]/[0.05]"
+                />
+
+                {/* Card Top Header: Quote Icon Badge + Verified Star Rating Pill */}
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6 relative z-10">
+                  <div className="w-11 h-11 rounded-xl bg-[#064a9b]/10 text-[#064a9b] flex items-center justify-center shrink-0">
+                    <ImQuotesLeft aria-hidden="true" size={20} />
+                  </div>
+
+                  <div
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F8FAFC] border border-slate-200/80"
+                    aria-label={`Rated ${clampedRating} out of 5`}
+                  >
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <span
+                          key={i}
+                          className={`text-sm ${
+                            i < clampedRating
+                              ? "text-amber-400"
+                              : "text-slate-200"
+                          }`}
+                        >
+                          <TiStarFullOutline />
+                        </span>
+                      ))}
+                    </div>
+                    <span className="h-3 w-px bg-slate-200" aria-hidden="true" />
+                    <span className="text-xs font-bold text-[#0F2854] tabular-nums">
+                      {clampedRating.toFixed(1)}
+                    </span>
+                  </div>
                 </div>
 
+                {/* Animated Quote & Author Content */}
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeReview?._id || safeIndex}
                     initial={
-                      prefersReducedMotion ? false : { opacity: 0, y: 16 }
+                      prefersReducedMotion ? false : { opacity: 0, y: 14 }
                     }
                     animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -16 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
+                    className="relative z-10"
                   >
-                    <blockquote className="text-slate-600 text-base sm:text-lg md:text-xl leading-relaxed mb-6">
-                      &ldquo;{activeReview?.comment}&rdquo;
+                    <blockquote className="text-[#0F2854]/90 text-base sm:text-lg md:text-[19px] leading-relaxed font-normal min-h-[104px] sm:min-h-[116px] flex items-center mb-6">
+                      <span>&ldquo;{activeReview?.comment}&rdquo;</span>
                     </blockquote>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex items-center gap-1" aria-label={`Rated ${clampedRating} out of 5`}>
-                        {[...Array(5)].map((_, i) => (
-                          <span
-                            key={i}
-                            className={`text-lg ${i < clampedRating
-                              ? "text-amber-400"
-                              : "text-slate-200"
-                              }`}
-                          >
-                            <TiStarFullOutline />
-                          </span>
-                        ))}
+                    {/* Card Footer: Author Profile + Controls */}
+                    <div className="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <ClientAvatar
+                          name={activeReview?.name}
+                          profile={activeReview?.profile}
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-bold text-sm sm:text-base text-[#0F2854] truncate">
+                              {activeReview?.name}
+                            </p>
+                            <MdVerified
+                              size={15}
+                              className="text-[#064a9b] shrink-0"
+                              aria-hidden="true"
+                            />
+                          </div>
+                          {activeReview?.role && (
+                            <p className="text-xs sm:text-sm text-slate-500 truncate">
+                              {activeReview.role}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="text-sm text-slate-500">
-                        <span className="font-semibold text-[#252B42]">
-                          {activeReview?.name}
-                        </span>
-                        {activeReview?.role && (
-                          <span> — {activeReview.role}</span>
-                        )}
-                      </div>
+                      {count > 1 && (
+                        <div className="flex items-center gap-2 ml-auto shrink-0">
+                          <nav
+                            aria-label="Choose a testimonial"
+                            className="hidden sm:flex items-center gap-1.5 mr-2"
+                          >
+                            {reviews.map((review, index) => {
+                              const isActive = index === safeIndex;
+                              return (
+                                <button
+                                  key={review?._id || index}
+                                  type="button"
+                                  onClick={() => handleSelect(index)}
+                                  aria-current={isActive ? "true" : undefined}
+                                  aria-label={`Show review by ${review?.name || `client ${index + 1}`}`}
+                                  className="p-1 cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b] rounded-full"
+                                >
+                                  <span
+                                    className={`block h-2 rounded-full transition-all duration-300 ${
+                                      isActive
+                                        ? "w-6 bg-[#064a9b]"
+                                        : "w-2 bg-slate-200 hover:bg-[#064a9b]/40"
+                                    }`}
+                                  />
+                                </button>
+                              );
+                            })}
+                          </nav>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSelect((safeIndex - 1 + count) % count)
+                            }
+                            aria-label="Previous testimonial"
+                            className="w-8 h-8 rounded-full border border-slate-200 bg-white text-[#0F2854] hover:text-white hover:bg-[#064a9b] hover:border-[#064a9b] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                          >
+                            <MdArrowBack size={15} />
+                          </button>
+
+                          {!prefersReducedMotion && (
+                            <button
+                              type="button"
+                              onClick={() => setIsPaused((prev) => !prev)}
+                              aria-label={
+                                isPaused
+                                  ? "Play testimonial auto-scroll"
+                                  : "Pause testimonial auto-scroll"
+                              }
+                              title={isPaused ? "Play" : "Pause"}
+                              className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-[#064a9b] hover:border-[#064a9b] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                            >
+                              {isPaused ? (
+                                <MdPlayArrow size={16} />
+                              ) : (
+                                <MdPause size={15} />
+                              )}
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSelect((safeIndex + 1) % count)
+                            }
+                            aria-label="Next testimonial"
+                            className="w-8 h-8 rounded-full border border-slate-200 bg-white text-[#0F2854] hover:text-white hover:bg-[#064a9b] hover:border-[#064a9b] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
+                          >
+                            <MdArrowForward size={15} />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
-
-              {/* Vertical Indicators + Pause/Play Control */}
-              {count > 1 && (
-                <div className="flex flex-col items-center gap-3 shrink-0">
-                  <nav
-                    aria-label="Choose a testimonial"
-                    className="flex flex-col items-center gap-2.5"
-                  >
-                    {reviews.map((review, index) => {
-                      const isActive = index === safeIndex;
-                      return (
-                        <button
-                          key={review?._id || index}
-                          type="button"
-                          onClick={() => handleSelect(index)}
-                          aria-current={isActive ? "true" : undefined}
-                          aria-label={`Show review by ${review?.name || `client ${index + 1}`}`}
-                          className="p-1.5 cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b] rounded-full"
-                        >
-                          <span
-                            className={`block rounded-full transition-all duration-300 ${isActive
-                              ? "w-2.5 h-5 bg-[#064a9b]"
-                              : "w-2.5 h-2.5 border border-[#064a9b]/60 bg-transparent hover:bg-[#064a9b]/30"
-                              }`}
-                          />
-                        </button>
-                      );
-                    })}
-                  </nav>
-
-                  {!prefersReducedMotion && (
-                    <button
-                      type="button"
-                      onClick={() => setIsPaused((prev) => !prev)}
-                      aria-label={
-                        isPaused
-                          ? "Play testimonial auto-scroll"
-                          : "Pause testimonial auto-scroll"
-                      }
-                      title={isPaused ? "Play" : "Pause"}
-                      className="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-[#064a9b] hover:border-[#064a9b] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064a9b]"
-                    >
-                      {isPaused ? (
-                        <MdPlayArrow size={16} />
-                      ) : (
-                        <MdPause size={16} />
-                      )}
-                    </button>
-                  )}
-                </div>
-              )}
             </div>
           </div>
         </div>

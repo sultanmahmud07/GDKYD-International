@@ -39,7 +39,7 @@ const CategoryCard = ({ part }) => {
           </h3>
 
           <span className="inline-block bg-white border border-slate-200 group-hover:bg-[#064a9b] group-hover:border-[#064a9b] group-hover:text-white text-[#064a9b] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-3 sm:px-4 py-1.5 sm:py-2 transition-colors duration-200">
-            SHOP NOW
+            VIEW MACHINES
           </span>
         </div>
       </Link>

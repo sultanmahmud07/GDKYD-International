@@ -1,7 +1,12 @@
 import Image from "next/image";
-import { MdCheck, MdPhoneInTalk, MdVerifiedUser } from "react-icons/md";
+import {
+  MdCheck,
+  MdOutlineEmail,
+  MdPhoneInTalk,
+  MdVerifiedUser,
+} from "react-icons/md";
 import img from "../../../../../public/assets/about-img/who-we-are.jpg";
-import mainLogo from "../../../../../public/assets/logo/main-logo.webp";
+import SafeEmailLink from "../../../Shared/SafeEmailLink";
 
 const HIGHLIGHTS = [
   "150+ dedicated employees including 40+ R&D engineers and 20+ after-sales specialists.",
@@ -9,11 +14,7 @@ const HIGHLIGHTS = [
   "Integrated ultrasonic & mechanical automation tailored from design to on-site installation.",
 ];
 
-const WhoWeAre = ({ teamMember }) => {
-  const specialistName = teamMember?.name_en || "KYD Engineering Team";
-  const specialistRole = teamMember?.role || "Precision Machinery Specialists";
-  const specialistImg = teamMember?.image || mainLogo;
-
+const WhoWeAre = () => {
   return (
     <section className="py-12 md:py-20 bg-white">
       <div className="main_container">
@@ -83,27 +84,22 @@ const WhoWeAre = ({ teamMember }) => {
               ))}
             </ul>
 
-            {/* Bottom Specialist + Support Bar */}
-            <div className="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="relative w-12 h-12 rounded-full overflow-hidden bg-[#F4F6F9] border border-slate-200 shrink-0">
-                  <Image
-                    src={specialistImg}
-                    alt={specialistName}
-                    fill
-                    sizes="48px"
-                    className="object-cover"
+            {/* Bottom Contact Support Bar (Email + Phone) */}
+            <div className="pt-6 border-t border-slate-200 flex flex-wrap items-center gap-4">
+              <SafeEmailLink className="group flex items-center gap-3 bg-[#F4F6F9] hover:bg-[#0F766E] px-5 py-3 rounded-lg transition-colors">
+                <span className="text-[#0F766E] group-hover:text-white transition-colors">
+                  <MdOutlineEmail size={22} />
+                </span>
+                <div>
+                  <span className="block text-[11px] font-medium text-slate-500 group-hover:text-teal-50 transition-colors">
+                    Email Us
+                  </span>
+                  <SafeEmailLink
+                    textOnly={true}
+                    className="block text-sm md:text-base font-bold text-[#0F2854] group-hover:text-white transition-colors"
                   />
                 </div>
-                <div>
-                  <p className="font-bold text-[#0F2854] text-sm md:text-base leading-tight">
-                    {specialistName}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {specialistRole}
-                  </p>
-                </div>
-              </div>
+              </SafeEmailLink>
 
               <a
                 href="tel:+8613902617335"
