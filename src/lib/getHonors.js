@@ -1,17 +1,8 @@
-import { BASEURL } from "../../Constant";
+import { safeFetchJson } from "./safeFetchJson";
 
 export default async function getHonors() {
-    const result = await fetch(
-        `${BASEURL}/honor/all`,
-        {
-                next: {
-                    revalidate: 5,
-                }
-            }
-    )
-
-    if (!result.ok) {
-        throw new Error("There was an error fetching Honor data!")
-    }
-    return result.json();
+  return safeFetchJson("/honor/all", {
+    revalidate: 5,
+    fallback: { data: [] },
+  });
 }

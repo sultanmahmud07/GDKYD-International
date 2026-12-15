@@ -1,17 +1,8 @@
-import { BASEURL } from "../../Constant";
+import { safeFetchJson } from "./safeFetchJson";
 
 export default async function getAddBlogs() {
-    const result = await fetch(
-        `${BASEURL}/blog/all`,
-        {
-            next: {
-                revalidate: 5,
-            }
-        }
-    )
-
-    if (!result.ok) {
-        throw new Error("There was an error fetching Blogs data!")
-    }
-    return result.json();
+  return safeFetchJson("/blog/all", {
+    revalidate: 5,
+    fallback: { data: [] },
+  });
 }

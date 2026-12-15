@@ -1,18 +1,8 @@
-import { BASEURL } from "../../Constant";
+import { safeFetchJson } from "./safeFetchJson";
 
-export default async function getBanners(props) {
-    const result = await fetch(
-        `${BASEURL}/web-banner/${props}`,
-        {
-            next: {
-                revalidate: 5,
-            }
-        }
-        // ,{  cache: 'no-store' }
-    )
-
-    if (!result.ok) {
-        throw new Error("There was an error fetching Banner!")
-    }
-    return result.json();
+export default async function getBanners(pageKey) {
+  return safeFetchJson(`/web-banner/${pageKey}`, {
+    revalidate: 5,
+    fallback: { data: {} },
+  });
 }

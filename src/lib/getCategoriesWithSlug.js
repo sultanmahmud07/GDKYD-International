@@ -1,17 +1,8 @@
-import { BASEURL } from "../../Constant";
+import { safeFetchJson } from "./safeFetchJson";
 
 export default async function getCategoriesWithSlug() {
-    const result = await fetch(
-        `${BASEURL}/category/retrieve/skip-product`,
-        {
-            next: {
-                revalidate: 5,
-            }
-        }
-    )
-
-    if (!result.ok) {
-        throw new Error("There was an error fetching Categories data!")
-    }
-    return result.json();
+  return safeFetchJson("/category/retrieve/skip-product", {
+    revalidate: 5,
+    fallback: { data: [] },
+  });
 }

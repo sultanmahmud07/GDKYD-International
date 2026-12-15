@@ -1,18 +1,8 @@
-import { BASEURL } from "../../Constant";
+import { safeFetchJson } from "./safeFetchJson";
 
 export default async function getProductProcesses() {
-  try {
-    const result = await fetch(`${BASEURL}/product-process/all`, {
-      cache: "no-store",
-    });
-
-    if (!result.ok) {
-      return null;
-    }
-
-    return result.json();
-  } catch (error) {
-    console.error("Error fetching Product Processes:", error);
-    return null;
-  }
+  return safeFetchJson("/product-process/all", {
+    revalidate: 5,
+    fallback: null,
+  });
 }

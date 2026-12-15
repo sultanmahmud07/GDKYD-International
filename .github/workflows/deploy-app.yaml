@@ -20,7 +20,13 @@ jobs:
           cache: "npm"
 
       - name: Install Dependencies
-        run: npm ci || npm install
+        run: npm ci || npm install --legacy-peer-deps
+
+      - name: Create Production Env File
+        if: ${{ secrets.FRONTEND_ENVS != '' }}
+        env:
+          FRONTEND_ENVS: ${{ secrets.FRONTEND_ENVS }}
+        run: printf '%s\n' "$FRONTEND_ENVS" > .env.production
 
       - name: Build Next.js Application
         run: npm run build
@@ -32,12 +38,23 @@ jobs:
           HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST || secrets.EC2_HOST }}
           SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '22' }}
         run: |
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error::HOSTINGER_SSH_KEY is missing in GitHub Repository Secrets."
+            exit 1
+          fi
+          if [ -z "$HOSTINGER_HOST" ]; then
+            echo "::error::HOSTINGER_HOST is missing in GitHub Repository Secrets."
+            exit 1
+          fi
+
           mkdir -p ~/.ssh
-          cat << 'EOF' > ~/.ssh/id_rsa
-          ${{ secrets.HOSTINGER_SSH_KEY || secrets.EC2_SSH_PRIVATE_KEY }}
-          EOF
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -p $SSH_PORT -H $HOSTINGER_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+
+          printf 'Host *\n  StrictHostKeyChecking no\n  UserKnownHostsFile=/dev/null\n' > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+
+          ssh-keyscan -p "$SSH_PORT" -H "$HOSTINGER_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
 
       # Deploy Application to Hostinger VPS
       - name: Deploy to Hostinger VPS
@@ -48,24 +65,17 @@ jobs:
           TARGET_DIR: /var/www/Gdkyd-Frontend
         run: |
           # 1. Ensure target directory exists on VPS
-          ssh -p $SSH_PORT -i ~/.ssh/id_rsa $HOSTINGER_USER@$HOSTINGER_HOST "mkdir -p $TARGET_DIR"
+          ssh -p "$SSH_PORT" -i ~/.ssh/id_rsa "$HOSTINGER_USER@$HOSTINGER_HOST" "mkdir -p $TARGET_DIR"
 
-          # 2. Inject environment variables if configured in GitHub Secrets
-          if [ -n "${{ secrets.FRONTEND_ENVS }}" ]; then
-            cat << 'EOF' > .env.production
-          ${{ secrets.FRONTEND_ENVS }}
-          EOF
-          fi
-
-          # 3. Rsync project files including .next build folder to VPS
+          # 2. Rsync project files including .next build folder to VPS
           rsync -avz -e "ssh -p $SSH_PORT -i ~/.ssh/id_rsa" \
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='.github' \
-            . $HOSTINGER_USER@$HOSTINGER_HOST:$TARGET_DIR/
+            . "$HOSTINGER_USER@$HOSTINGER_HOST:$TARGET_DIR/"
 
-          # 4. Install production dependencies and restart PM2 process
-          ssh -p $SSH_PORT -i ~/.ssh/id_rsa $HOSTINGER_USER@$HOSTINGER_HOST << 'EOF'
+          # 3. Install production dependencies and restart PM2 process
+          ssh -p "$SSH_PORT" -i ~/.ssh/id_rsa "$HOSTINGER_USER@$HOSTINGER_HOST" << 'EOF'
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             export PATH=$PATH:/usr/local/bin:/usr/bin:~/.local/share/fnm:~/.npm-global/bin
