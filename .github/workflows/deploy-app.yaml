@@ -1,4 +1,4 @@
-name: Deploy English Site to Alibaba ECS
+name: Deploy to Hostinger VPS
 
 on:
   push:
@@ -13,85 +13,71 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Use Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: "npm"
 
       - name: Install Dependencies
-        run: npm ci || npm install --legacy-peer-deps
+        run: npm ci || npm install
 
-      - name: Build GDKYD English Project
+      - name: Build Next.js Application
         run: npm run build
 
-      # Configure SSH Safely
+      # Configure SSH Connection Safely
       - name: Configure SSH
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY || secrets.HOSTINGER_SSH_KEY || secrets.SSH_PRIVATE_KEY }}
-          EC2_HOST: ${{ secrets.EC2_HOST || secrets.HOSTINGER_HOST || secrets.HOST_IP }}
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY || secrets.EC2_SSH_PRIVATE_KEY }}
+          HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST || secrets.EC2_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '22' }}
         run: |
-          if [ -z "$SSH_PRIVATE_KEY" ]; then
-            echo "::error::SSH Private Key is missing! Please add EC2_SSH_PRIVATE_KEY to your GitHub Repository Secrets."
-            exit 1
-          fi
-          if [ -z "$EC2_HOST" ]; then
-            echo "::error::Server IP/Host is missing! Please add EC2_HOST to your GitHub Repository Secrets."
-            exit 1
-          fi
-
           mkdir -p ~/.ssh
-          echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-
-          # Setup SSH config to avoid host key verification issues
-          cat << 'EOF' > ~/.ssh/config
-          Host *
-            StrictHostKeyChecking no
-            UserKnownHostsFile=/dev/null
+          cat << 'EOF' > ~/.ssh/id_rsa
+          ${{ secrets.HOSTINGER_SSH_KEY || secrets.EC2_SSH_PRIVATE_KEY }}
           EOF
-          chmod 600 ~/.ssh/config
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p $SSH_PORT -H $HOSTINGER_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
 
-          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
-
-      # Deploy to Alibaba ECS
-      - name: Deploy to Alibaba ECS
+      # Deploy Application to Hostinger VPS
+      - name: Deploy to Hostinger VPS
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST || secrets.HOSTINGER_HOST || secrets.HOST_IP }}
-          EC2_USER: ${{ secrets.EC2_USER || secrets.HOSTINGER_USER || 'root' }}
+          HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST || secrets.EC2_HOST }}
+          HOSTINGER_USER: ${{ secrets.HOSTINGER_USER || secrets.EC2_USER || 'root' }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '22' }}
+          TARGET_DIR: /var/www/Gdkyd-Frontend
         run: |
-          # 1. Create a specific directory for the GDKYD English frontend
-          ssh -i ~/.ssh/id_rsa $EC2_USER@$EC2_HOST "mkdir -p ~/gdkyd-english-frontend"
+          # 1. Ensure target directory exists on VPS
+          ssh -p $SSH_PORT -i ~/.ssh/id_rsa $HOSTINGER_USER@$HOSTINGER_HOST "mkdir -p $TARGET_DIR"
 
-          # 2. Create the .env file locally from GitHub Secrets if provided
+          # 2. Inject environment variables if configured in GitHub Secrets
           if [ -n "${{ secrets.FRONTEND_ENVS }}" ]; then
-            cat << 'EOF' > .env
+            cat << 'EOF' > .env.production
           ${{ secrets.FRONTEND_ENVS }}
           EOF
           fi
 
-          # 3. Copy files to ECS instance (including the .next build folder)
-          rsync -avz -e "ssh -i ~/.ssh/id_rsa" \
+          # 3. Rsync project files including .next build folder to VPS
+          rsync -avz -e "ssh -p $SSH_PORT -i ~/.ssh/id_rsa" \
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='.github' \
-            . $EC2_USER@$EC2_HOST:~/gdkyd-english-frontend/
+            . $HOSTINGER_USER@$HOSTINGER_HOST:$TARGET_DIR/
 
-          # 4. Execute deployment commands safely
-          ssh -i ~/.ssh/id_rsa $EC2_USER@$EC2_HOST << 'EOF'
-            export PATH=$HOME/.local/share/fnm:$PATH
-            which fnm >/dev/null 2>&1 && eval "`fnm env`"
-            
-            # Ensure PM2 is installed globally
-            which pm2 >/dev/null 2>&1 || npm install -g pm2
-            
-            cd ~/gdkyd-english-frontend
-            
-            # Install dependencies on server
-            npm install --legacy-peer-deps || npm install
-            
-            # Delete old crashed process if in error state, then start directly on Port 3001
-            pm2 delete gdkyd-english-frontend 2>/dev/null || true
-            pm2 start node_modules/next/dist/bin/next --name "gdkyd-english-frontend" -- start -p 3001
-            
+          # 4. Install production dependencies and restart PM2 process
+          ssh -p $SSH_PORT -i ~/.ssh/id_rsa $HOSTINGER_USER@$HOSTINGER_HOST << 'EOF'
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            export PATH=$PATH:/usr/local/bin:/usr/bin:~/.local/share/fnm:~/.npm-global/bin
+
+            cd /var/www/Gdkyd-Frontend
+
+            # Install production dependencies
+            npm install --omit=dev --legacy-peer-deps || npm install --production
+
+            # Reload or restart PM2 process for gdkyd-frontend
+            pm2 restart gdkyd-frontend || pm2 start npm --name "gdkyd-frontend" -- start
+
+            # Save PM2 process list
             pm2 save
           EOF
