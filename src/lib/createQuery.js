@@ -4,7 +4,7 @@ import { BASEURL } from "../../Constant.js";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Validates and normalizes form input to match the backend `/query/create` schema.
+ * Validates and "testing" normalizes form input to match the backend `/query/create` schema.
  * Required: name, phone, email, inquiryAbout, additionalInfo. Optional: productRef.
  */
 export function buildQueryPayload({
